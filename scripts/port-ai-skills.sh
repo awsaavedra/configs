@@ -2,7 +2,7 @@
 #
 # HOW TO port into a target repository
 #   1. cd into the target repo and run:   port-ai-skills
-#      (setup.sh links it into ~/.local/bin, which .bashrc puts on PATH; or run
+#      (setup.sh links it into ~/.local/bin, which Omarchy puts on PATH; or run
 #      bash /path/to/configs/scripts/port-ai-skills.sh [TARGET_DIR], default: .)
 #   2. Answer the one question — "Is this repository for writing, coding, or
 #      both?" — with ↑/↓ (or j/k) + Enter, or press 1/2/3.
@@ -23,7 +23,7 @@
 # one command. Pick only what you need:
 #
 #   skills  — AI skill clusters from .ai/skills/  (+ behavioral rules.md)
-#   config  — dotfiles (vim / tmux / bash)
+#   config  — dotfiles (vim / tmux / herdr / bash)
 #   tools   — a generated scripts/install-tools.sh for the CLI tools you choose
 #
 # With no category flag it asks the lane question (TTY) and ports that lane's
@@ -78,7 +78,7 @@ config_paths() {
         vim)   printf '%s\n' ".vimrc" ;;
         tmux)  printf '%s\n' ".tmux.conf" ".config/tmux/themes/tokyonight_moon.tmux" ".config/tmux/pane-color.sh" ;;
         herdr) printf '%s\n' ".config/herdr/config.toml" ;;
-        bash)  printf '%s\n' ".bashrc" ".bash_profile" ;;
+        bash)  printf '%s\n' ".bashrc" ;;
         *)     return 1 ;;
     esac
 }
