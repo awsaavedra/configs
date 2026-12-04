@@ -124,7 +124,7 @@ Categories combine freely; each value is `all` or a comma list:
 - `--config vim,tmux,herdr,bash` — dotfiles copied into the target at the same relative paths.
 - `--tools fzf,ripgrep,fd,bat,jq,…` — generates `scripts/install-tools.sh` in the target (pacman + apt + brew, with the Debian `batcat`/`fdfind` shims).
 
-Idempotent — re-run to re-sync; reports `created`/`updated`/`unchanged` per file and never duplicates the rules block. Other flags: `--tool` forces a layout, `--dry-run` previews, `-q` quiets. Exit codes: 0 ok · 1 usage · 2 target missing · 3 source missing.
+Idempotent — re-run to re-sync; identical files are skipped (`unchanged`) and the rules block is never duplicated. A target file that differs from the configs version (local edit or upstream change) triggers a warning and a choice: back up to `<file>.bak.<timestamp>` + update, force update, skip, or view the diff (uppercase = all remaining); `--backup` / `--force` preset it, and with no TTY it's kept with a warning — never silently overwritten. Other flags: `--tool` forces a layout, `--dry-run` previews, `-q` quiets. Exit codes: 0 ok · 1 usage · 2 target missing · 3 source missing.
 
 ### Tmux
 
