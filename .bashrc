@@ -5,11 +5,18 @@
 
 export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
+
+# Omarchy: environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
+
 # If not running interactively, don't do anything
 case $- in
     *i*) ;;
       *) return;;
 esac
+
+# Omarchy defaults (mise, starship, zoxide, aliases); everything below overrides them
+[[ -n "${OMARCHY_PATH:-}" && -r "$OMARCHY_PATH/default/bash/rc" ]] && source "$OMARCHY_PATH/default/bash/rc"
 
 # -----------------------------------------------------------
 # First-run setup: runs setup.sh once on a fresh system

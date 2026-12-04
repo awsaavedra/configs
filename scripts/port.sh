@@ -53,20 +53,20 @@ config_paths() {
 }
 
 TOOLS_ALL="fzf ripgrep fd bat jq tree htop tmux vim git curl"
-# tool name -> "apt_pkg brew_pkg"
+# tool name -> "apt_pkg brew_pkg pacman_pkg"
 tool_pkgs() {
     case "$1" in
-        fzf)        echo "fzf fzf" ;;
-        ripgrep|rg) echo "ripgrep ripgrep" ;;
-        fd|fd-find) echo "fd-find fd" ;;
-        bat)        echo "bat bat" ;;
-        jq)         echo "jq jq" ;;
-        tree)       echo "tree tree" ;;
-        htop)       echo "htop htop" ;;
-        tmux)       echo "tmux tmux" ;;
-        vim)        echo "vim vim" ;;
-        git)        echo "git git" ;;
-        curl)       echo "curl curl" ;;
+        fzf)        echo "fzf fzf fzf" ;;
+        ripgrep|rg) echo "ripgrep ripgrep ripgrep" ;;
+        fd|fd-find) echo "fd-find fd fd" ;;
+        bat)        echo "bat bat bat" ;;
+        jq)         echo "jq jq jq" ;;
+        tree)       echo "tree tree tree" ;;
+        htop)       echo "htop htop htop" ;;
+        tmux)       echo "tmux tmux tmux" ;;
+        vim)        echo "vim vim vim" ;;
+        git)        echo "git git git" ;;
+        curl)       echo "curl curl curl" ;;
         *)          return 1 ;;
     esac
 }
@@ -215,14 +215,14 @@ port_config() {
 }
 
 port_tools() {
-    local want="$1" names name pair apt brew apt_list="" brew_list=""
+    local want="$1" names name pair apt brew pac rest apt_list="" brew_list="" pac_list=""
     if [ "$want" = all ]; then names="$TOOLS_ALL"; else names="${want//,/ }"; fi
     for name in $names; do
         if ! pair="$(tool_pkgs "$name")"; then
             err "unknown tool: $name (have: $TOOLS_ALL)"; continue
         fi
-        apt="${pair%% *}"; brew="${pair##* }"
-        apt_list+="$apt "; brew_list+="$brew "
+        apt="${pair%% *}"; rest="${pair#* }"; brew="${rest%% *}"; pac="${rest##* }"
+        apt_list+="$apt "; brew_list+="$brew "; pac_list+="$pac "
     done
     [ -n "$apt_list" ] || { err "no valid tools selected"; return; }
 
@@ -235,13 +235,16 @@ set -euo pipefail
 
 APT_PKGS=(${apt_list})
 BREW_PKGS=(${brew_list})
+PACMAN_PKGS=(${pac_list})
 
-if command -v apt >/dev/null 2>&1; then
+if command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed --noconfirm "\${PACMAN_PKGS[@]}"
+elif command -v apt >/dev/null 2>&1; then
     sudo apt update && sudo apt install -y "\${APT_PKGS[@]}"
 elif command -v brew >/dev/null 2>&1; then
     brew install "\${BREW_PKGS[@]}"
 else
-    echo "No apt or brew found. Install manually: \${APT_PKGS[*]}" >&2
+    echo "No pacman, apt or brew found. Install manually: \${APT_PKGS[*]}" >&2
     exit 1
 fi
 
@@ -256,7 +259,7 @@ fi
 echo "Tools installed: \${APT_PKGS[*]}"
 EOF
     sync_file "$tmp" "$out"
-    [ "$DRY_RUN" -eq 0 ] && [ -f "$out" ] && chmod +x "$out"
+    if [ "$DRY_RUN" -eq 0 ] && [ -f "$out" ]; then chmod +x "$out"; fi
 }
 
 list_catalog() {
@@ -319,7 +322,7 @@ if [ -n "$SEL_SKILLS" ]; then
     fi
     case "$TOOL" in
         claude)  SKILLS_DEST="$TARGET/.claude/skills"; CTX="$TARGET/CLAUDE.md";                 RULES_MODE=block ;;
-        cursor)  SKILLS_DEST="$TARGET/.ai/skills";     CTX="$TARGET/.cursor/rules/configs.mdc"; RULES_MODE=file ;;
+        cursor)  SKILLS_DEST="$TARGET/.ai/skills";     CTX="$TARGET/.cursor/rules/configs.mdc"; RULES_MODE="file" ;;
         ai|none) SKILLS_DEST="$TARGET/.ai/skills";     CTX="$TARGET/AGENTS.md";                 RULES_MODE=block ;;
     esac
 fi
