@@ -10,7 +10,8 @@
 #        coding  -> Software + Both lane skills
 #        both    -> every skill
 #      (lanes come from the catalog in .ai/README.md) + rules.md, laid out for
-#      the target's AI tool (auto-detected).
+#      the target's AI tool (auto-detected). The .ai/ context docs (README.md,
+#      readme-template.md, rules.md) are copied into the target's .ai/ too.
 #   3. Re-run any time to re-sync. Preview first with --dry-run.
 #   Scripted / no TTY: pass --lane writing|coding|both (no TTY and no flag =
 #   every skill). Exact picks: --skills / --config / --tools (see --help).
@@ -35,6 +36,9 @@ REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 SKILLS_SRC="$REPO_DIR/.ai/skills"
 RULES_SRC="$REPO_DIR/.ai/rules.md"
 CATALOG="$REPO_DIR/.ai/README.md"
+# .ai/ context docs ported alongside skills into TARGET/.ai/ (rules.md unless
+# --no-rules). roadmap.md stays: it is this repo's own backlog.
+AI_DOCS="README.md readme-template.md"
 
 BEGIN_MARK="<!-- BEGIN configs:rules -->"
 END_MARK="<!-- END configs:rules -->"
@@ -109,7 +113,10 @@ Categories (combine freely; value is `all` or a comma list):
   --config VALUE   Dotfiles: vim, tmux, herdr, bash.
   --tools  VALUE   Generate scripts/install-tools.sh for: fzf, ripgrep, fd, bat,
                    jq, tree, htop, tmux, vim, git, curl.
-  --no-rules       With --skills, skip rules.md / context-file wiring.
+  --no-rules       Skip rules.md (.ai/rules.md + context-file wiring).
+
+With any skills port, .ai/README.md + readme-template.md (+ rules.md) are
+copied into TARGET/.ai/ for agent/human context.
 
 Other:
   --tool claude|ai|cursor   Force AI layout for skills/rules (skip auto-detect).
@@ -471,6 +478,12 @@ if [ -n "$SEL_SKILLS" ]; then
         log "Rules  -> ${CTX#"$TARGET"/}"
         if [ "$RULES_MODE" = block ]; then wire_rules "$CTX"; else sync_file "$RULES_SRC" "$CTX"; fi
     fi
+    log "Docs   -> .ai/"
+    for doc in $AI_DOCS; do
+        [ -f "$REPO_DIR/.ai/$doc" ] || { err "missing source: .ai/$doc"; continue; }
+        sync_file "$REPO_DIR/.ai/$doc" "$TARGET/.ai/$doc"
+    done
+    if [ "$DO_RULES" -eq 1 ]; then sync_file "$RULES_SRC" "$TARGET/.ai/rules.md"; fi
 fi
 
 if [ -n "$SEL_CONFIG" ]; then
