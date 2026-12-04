@@ -205,6 +205,14 @@ if [ -f "$REPO_DIR/claude/statusline-command.sh" ]; then
     echo "  Installed ~/.claude/statusline-command.sh"
 fi
 
+# port-ai-skills command: symlink into ~/.local/bin (on PATH via .bashrc) so
+# `port-ai-skills` works from any repo; a symlink tracks edits to the script.
+if [ -f "$REPO_DIR/scripts/port-ai-skills.sh" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$REPO_DIR/scripts/port-ai-skills.sh" "$HOME/.local/bin/port-ai-skills"
+    echo "  Linked ~/.local/bin/port-ai-skills -> scripts/port-ai-skills.sh"
+fi
+
 # Git identity: GitHub noreply address only (the Omarchy installer writes the
 # address you type at install time; a private address leaks into every commit).
 GIT_NOREPLY="4623144+awsaavedra@users.noreply.github.com"

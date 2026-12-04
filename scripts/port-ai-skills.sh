@@ -1,26 +1,44 @@
 #!/usr/bin/env bash
 #
-# port.sh — Port selected pieces of this configs repo into another project with
+# HOW TO port into a target repository
+#   1. cd into the target repo and run:   port-ai-skills
+#      (setup.sh links it into ~/.local/bin, which .bashrc puts on PATH; or run
+#      bash /path/to/configs/scripts/port-ai-skills.sh [TARGET_DIR], default: .)
+#   2. Answer the one question — "Is this repository for writing, coding, or
+#      both?" — with ↑/↓ (or j/k) + Enter, or press 1/2/3.
+#        writing -> Writing + Both lane skills
+#        coding  -> Software + Both lane skills
+#        both    -> every skill
+#      (lanes come from the catalog in .ai/README.md) + rules.md, laid out for
+#      the target's AI tool (auto-detected).
+#   3. Re-run any time to re-sync. Preview first with --dry-run.
+#   Scripted / no TTY: pass --lane writing|coding|both (no TTY and no flag =
+#   every skill). Exact picks: --skills / --config / --tools (see --help).
+#
+# port-ai-skills.sh — Port selected pieces of this configs repo into another project with
 # one command. Pick only what you need:
 #
 #   skills  — AI skill clusters from .ai/skills/  (+ behavioral rules.md)
 #   config  — dotfiles (vim / tmux / bash)
 #   tools   — a generated scripts/install-tools.sh for the CLI tools you choose
 #
-# With no category flag it ports all skills + rules (auto-detecting the target's
-# AI tool: .claude / .cursor / .ai). Idempotent: re-running re-syncs and reports
+# With no category flag it asks the lane question (TTY) and ports that lane's
+# skills + rules (auto-detecting the target's AI tool: .claude / .cursor / .ai).
+# Idempotent: re-running re-syncs and reports
 # created / updated / unchanged. Writes only inside TARGET.
 #
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# readlink -f: resolve the ~/.local/bin/port-ai-skills symlink back to this repo.
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 SKILLS_SRC="$REPO_DIR/.ai/skills"
 RULES_SRC="$REPO_DIR/.ai/rules.md"
+CATALOG="$REPO_DIR/.ai/README.md"
 
 BEGIN_MARK="<!-- BEGIN configs:rules -->"
 END_MARK="<!-- END configs:rules -->"
-NOTE_MARK="<!-- Managed by configs/scripts/port.sh — content between these markers is regenerated on each port. -->"
+NOTE_MARK="<!-- Managed by configs/scripts/port-ai-skills.sh — content between these markers is regenerated on each port. -->"
 
 TARGET=""
 TOOL=""              # empty => auto-detect (skills/rules only)
@@ -29,6 +47,7 @@ QUIET=0
 DO_LIST=0
 DO_RULES=1
 EXPLICIT_CATEGORY=0
+LANE=""              # writing|coding|both — resolves to a skill list via CATALOG
 
 SEL_SKILLS=""        # "all" or comma list of cluster names
 SEL_CONFIG=""        # "all" or comma list of config names
@@ -73,10 +92,17 @@ tool_pkgs() {
 
 usage() {
     cat <<'EOF'
-Usage: port.sh [OPTIONS] TARGET_DIR
+Usage: port-ai-skills [OPTIONS] [TARGET_DIR]
 
-Port selected parts of this configs repo into TARGET_DIR. With no category flag,
-ports all skills + rules.md, mapping to the AI tool detected in TARGET_DIR.
+Port selected parts of this configs repo into TARGET_DIR (default: current dir). With no category flag,
+asks "Is this repository for writing, coding, or both?" (3-option menu) and ports
+that lane's skills + rules.md, mapping to the AI tool detected in TARGET_DIR.
+Without a TTY it skips the question and ports all skills.
+
+Lane (skills by catalog lane in .ai/README.md; replaces --skills):
+  --lane writing   Writing + Both lanes.
+  --lane coding    Software + Both lanes.
+  --lane both      Every skill.
 
 Categories (combine freely; value is `all` or a comma list):
   --skills VALUE   AI skill clusters into the target's skills dir (+ rules).
@@ -99,10 +125,12 @@ Detection for skills/rules (target contents -> layout):
   (none)          -> .ai/skills/      + rules block in AGENTS.md
 
 Examples:
-  port.sh ../proj                              # all skills + rules
-  port.sh --skills debug,security ../proj      # two clusters only
-  port.sh --config vim,tmux --tools fzf,fd,bat ../proj
-  port.sh --list
+  port-ai-skills                               # current dir; asks the lane question
+  port-ai-skills ../proj                       # explicit target
+  port-ai-skills --lane coding                 # coding lane, no prompt
+  port-ai-skills --skills debug,security       # two clusters only
+  port-ai-skills --config vim,tmux --tools fzf,fd,bat
+  port-ai-skills --list
 
 Exit codes: 0 ok · 1 usage · 2 target missing · 3 source missing
 EOF
@@ -153,7 +181,9 @@ sync_file() {
     fi
 
     [ "$QUIET" -eq 1 ] && return 0
-    printf '  %-9s %s\n' "$status" "${dst#"$TARGET"/}"
+    local shown="$status"
+    [ "$DRY_RUN" -eq 1 ] && [ "$status" != unchanged ] && shown="would ${status%d}"
+    printf '  %-12s %s\n' "$shown" "${dst#"$TARGET"/}"
 }
 
 copy_skills() {
@@ -234,7 +264,7 @@ port_tools() {
     local out="$TARGET/scripts/install-tools.sh" tmp="$TMP_DIR/install-tools.sh"
     cat > "$tmp" <<EOF
 #!/usr/bin/env bash
-# install-tools.sh — generated by configs/scripts/port.sh
+# install-tools.sh — generated by configs/scripts/port-ai-skills.sh
 # Installs the CLI tools selected when this project was ported. Idempotent.
 set -euo pipefail
 
@@ -267,6 +297,77 @@ EOF
     if [ "$DRY_RUN" -eq 0 ] && [ -f "$out" ]; then chmod +x "$out"; fi
 }
 
+# lane_skills HEADING — skill names listed under "### HEADING" in CATALOG.
+lane_skills() {
+    awk -v h="### $1" '$0 == h { on = 1; next } /^### / { on = 0 } on' "$CATALOG" \
+    | grep -o 'skills/[^/]*/SKILL.md' | cut -d/ -f2
+}
+
+# resolve_lane LANE — print the comma list of skills for a lane.
+resolve_lane() {
+    local names
+    case "$1" in
+        writing) names="$(lane_skills Writing; lane_skills Both)" ;;
+        coding)  names="$(lane_skills Software; lane_skills Both)" ;;
+        both)    printf 'all\n'; return 0 ;;
+        *)       return 1 ;;
+    esac
+    [ -n "$names" ] || return 1
+    printf '%s\n' "$names" | paste -sd, -
+}
+
+# choose_lane — 3-option terminal menu on /dev/tty; sets LANE.
+choose_lane() {
+    local tty=/dev/tty i=0 j key rest
+    local -a keys=(writing coding both)
+    local -a labels=(
+        "Writing  — Writing + Both lane skills"
+        "Coding   — Software + Both lane skills"
+        "Both     — every skill"
+    )
+    trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
+    printf '\nIs this repository for writing, coding, or both?\n' >"$tty"
+    printf '  (↑/↓ or j/k, Enter to select · 1/2/3 to pick)\n' >"$tty"
+    printf '\033[?25l' >"$tty"
+    while :; do
+        for j in 0 1 2; do
+            if [ "$j" -eq "$i" ]; then
+                printf '\033[2K  \033[1;36m> %d. %s\033[0m\n' "$((j + 1))" "${labels[$j]}" >"$tty"
+            else
+                printf '\033[2K    %d. %s\n' "$((j + 1))" "${labels[$j]}" >"$tty"
+            fi
+        done
+        IFS= read -rsn1 key <"$tty" || key=""
+        case "$key" in
+            $'\e')
+                rest=""
+                IFS= read -rsn2 -t 0.1 rest <"$tty" || true
+                case "$rest" in
+                    '[A') i=$(( (i + 2) % 3 )) ;;
+                    '[B') i=$(( (i + 1) % 3 )) ;;
+                esac ;;
+            k) i=$(( (i + 2) % 3 )) ;;
+            j) i=$(( (i + 1) % 3 )) ;;
+            1|2|3) i=$((key - 1)); break ;;
+            '') break ;;
+        esac
+        printf '\033[3A' >"$tty"
+    done
+    if [ "$key" != "" ]; then   # number key: redraw once to show the pick
+        printf '\033[3A' >"$tty"
+        for j in 0 1 2; do
+            if [ "$j" -eq "$i" ]; then
+                printf '\033[2K  \033[1;36m> %d. %s\033[0m\n' "$((j + 1))" "${labels[$j]}" >"$tty"
+            else
+                printf '\033[2K    %d. %s\n' "$((j + 1))" "${labels[$j]}" >"$tty"
+            fi
+        done
+    fi
+    printf '\033[?25h\n' >"$tty"
+    trap - INT
+    LANE="${keys[$i]}"
+}
+
 list_catalog() {
     printf 'skills:\n'
     local d
@@ -288,6 +389,8 @@ while [ "$#" -gt 0 ]; do
         --config=*) SEL_CONFIG="${1#--config=}"; EXPLICIT_CATEGORY=1 ;;
         --tools)    need_val "$@"; shift; SEL_TOOLS="$1"; EXPLICIT_CATEGORY=1 ;;
         --tools=*)  SEL_TOOLS="${1#--tools=}"; EXPLICIT_CATEGORY=1 ;;
+        --lane)     need_val "$@"; shift; LANE="$1"; EXPLICIT_CATEGORY=1 ;;
+        --lane=*)   LANE="${1#--lane=}"; EXPLICIT_CATEGORY=1 ;;
         --no-rules) DO_RULES=0 ;;
         --tool)     need_val "$@"; shift; TOOL="$1" ;;
         --tool=*)   TOOL="${1#--tool=}" ;;
@@ -309,7 +412,7 @@ done
 if [ "$DO_LIST" -eq 1 ]; then list_catalog; exit 0; fi
 
 # ---- validate --------------------------------------------------------------
-[ -n "$TARGET" ] || { err "missing TARGET_DIR"; usage >&2; exit 1; }
+[ -n "$TARGET" ] || TARGET="$PWD"
 [ -d "$TARGET" ] || { err "target directory not found: $TARGET"; exit 2; }
 
 TARGET="$(cd "$TARGET" && pwd -P)"
@@ -317,8 +420,21 @@ if [ "$TARGET" = "$REPO_DIR" ]; then
     err "refusing to port into the configs repo itself"; exit 1
 fi
 
-# Default: nothing requested -> all skills + rules (back-compat).
-if [ "$EXPLICIT_CATEGORY" -eq 0 ]; then SEL_SKILLS="all"; fi
+# Default: nothing requested -> ask the lane question on a TTY; otherwise all
+# skills + rules (back-compat for scripts / pipes).
+if [ "$EXPLICIT_CATEGORY" -eq 0 ]; then
+    if [ -t 0 ] && [ -t 1 ] && [ -r /dev/tty ]; then choose_lane; else SEL_SKILLS="all"; fi
+fi
+
+if [ -n "$LANE" ]; then
+    [ -z "$SEL_SKILLS" ] || { err "--lane and --skills are exclusive"; exit 1; }
+    case "$LANE" in
+        writing|coding|both) ;;
+        *) err "invalid --lane: $LANE (expected writing|coding|both)"; exit 1 ;;
+    esac
+    [ -f "$CATALOG" ] || { err "catalog not found at $CATALOG"; exit 3; }
+    SEL_SKILLS="$(resolve_lane "$LANE")" || { err "no skills found for lane: $LANE in $CATALOG"; exit 3; }
+fi
 
 if [ -n "$SEL_SKILLS" ]; then
     if [ -n "$TOOL" ]; then
@@ -341,13 +457,15 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 # ---- run -------------------------------------------------------------------
 log "Porting configs -> $TARGET"
-[ "$DRY_RUN" -eq 1 ] && log "  (dry run — no changes written)"
+[ "$DRY_RUN" -eq 1 ] && log "  DRY RUN — previewing only, nothing will be written"
 
 if [ -n "$SEL_SKILLS" ]; then
     display_tool="$TOOL"
     [ "$TOOL" = none ] && display_tool="none (default .ai/ layout)"
     log ""
-    log "Skills ($SEL_SKILLS) -> ${SKILLS_DEST#"$TARGET"/}/  [tool: $display_tool]"
+    sel_label="$SEL_SKILLS"
+    [ -n "$LANE" ] && sel_label="lane: $LANE"
+    log "Skills ($sel_label) -> ${SKILLS_DEST#"$TARGET"/}/  [tool: $display_tool]"
     copy_skills "$SKILLS_DEST" "$SEL_SKILLS"
     if [ "$DO_RULES" -eq 1 ]; then
         log "Rules  -> ${CTX#"$TARGET"/}"
@@ -368,4 +486,9 @@ if [ -n "$SEL_TOOLS" ]; then
 fi
 
 log ""
-log "Done: $CREATED created, $UPDATED updated, $UNCHANGED unchanged."
+if [ "$DRY_RUN" -eq 1 ]; then
+    log "Dry run: would create $CREATED, update $UPDATED; $UNCHANGED unchanged. Nothing written."
+    log "Re-run without --dry-run to apply."
+else
+    log "Done: $CREATED created, $UPDATED updated, $UNCHANGED unchanged."
+fi
