@@ -205,6 +205,17 @@ if [ -f "$REPO_DIR/claude/statusline-command.sh" ]; then
     echo "  Installed ~/.claude/statusline-command.sh"
 fi
 
+# Git identity: GitHub noreply address only (the Omarchy installer writes the
+# address you type at install time; a private address leaks into every commit).
+GIT_NOREPLY="4623144+awsaavedra@users.noreply.github.com"
+if [ "$(git config --global user.email 2>/dev/null)" != "$GIT_NOREPLY" ]; then
+    git config --global user.email "$GIT_NOREPLY"
+    echo "  Set git user.email -> GitHub noreply address"
+fi
+if [ -z "$(git config --global user.name 2>/dev/null)" ]; then
+    git config --global user.name "Alexander Saavedra"
+fi
+
 # Local Claude Code adapter: CLAUDE.md is gitignored (per-CLI file), so generate
 # a pointer to the tracked, tool-agnostic AGENTS.md when absent. Lets Claude Code
 # auto-load context on a fresh clone without committing a Claude-specific file.

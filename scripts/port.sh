@@ -157,7 +157,12 @@ sync_file() {
 }
 
 copy_skills() {
-    local dest="$1" want="$2" skill_dir name src
+    local dest="$1" want="$2" skill_dir name src w
+    if [ "$want" != all ]; then
+        for w in ${want//,/ }; do
+            [ -f "$SKILLS_SRC/$w/SKILL.md" ] || err "unknown skill: $w (see --list)"
+        done
+    fi
     for skill_dir in "$SKILLS_SRC"/*/; do
         name="$(basename "$skill_dir")"
         src="$skill_dir/SKILL.md"
@@ -271,16 +276,20 @@ list_catalog() {
 }
 
 # ---- parse args ------------------------------------------------------------
+need_val() {
+    [ "$#" -ge 2 ] || { err "$1 needs a value"; usage >&2; exit 1; }
+}
+
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --skills)   shift; SEL_SKILLS="${1:-all}"; EXPLICIT_CATEGORY=1 ;;
+        --skills)   need_val "$@"; shift; SEL_SKILLS="$1"; EXPLICIT_CATEGORY=1 ;;
         --skills=*) SEL_SKILLS="${1#--skills=}"; EXPLICIT_CATEGORY=1 ;;
-        --config)   shift; SEL_CONFIG="${1:-all}"; EXPLICIT_CATEGORY=1 ;;
+        --config)   need_val "$@"; shift; SEL_CONFIG="$1"; EXPLICIT_CATEGORY=1 ;;
         --config=*) SEL_CONFIG="${1#--config=}"; EXPLICIT_CATEGORY=1 ;;
-        --tools)    shift; SEL_TOOLS="${1:-all}"; EXPLICIT_CATEGORY=1 ;;
+        --tools)    need_val "$@"; shift; SEL_TOOLS="$1"; EXPLICIT_CATEGORY=1 ;;
         --tools=*)  SEL_TOOLS="${1#--tools=}"; EXPLICIT_CATEGORY=1 ;;
         --no-rules) DO_RULES=0 ;;
-        --tool)     shift; TOOL="${1:-}" ;;
+        --tool)     need_val "$@"; shift; TOOL="$1" ;;
         --tool=*)   TOOL="${1#--tool=}" ;;
         --list)     DO_LIST=1 ;;
         --dry-run)  DRY_RUN=1 ;;

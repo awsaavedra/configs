@@ -89,7 +89,7 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 3. Adds the current user to the `docker` group.
 4. Installs SDKMAN, then Java 17 and Kotlin via `sdk install`.
 5. Installs Python packages from `requirements.txt` via `pip --user`, PEP 668 override, non-fatal (numpy/pandas/matplotlib, PyTorch, HuggingFace Transformers, LlamaIndex stack, Jupyter, Flask, pytest).
-6. Copies dotfiles (`.bashrc`, `.bash_profile`, `.vimrc`, `.tmux.conf`, tmux theme, herdr keybindings, Claude Code config) into `$HOME`; a differing existing file is kept as `<file>.bak.<timestamp>`.
+6. Copies dotfiles (`.bashrc`, `.bash_profile`, `.vimrc`, `.tmux.conf`, tmux theme, herdr keybindings, Claude Code config) into `$HOME`; a differing existing file is kept as `<file>.bak.<timestamp>`. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install).
 
 On Omarchy, `.bashrc` sources Omarchy's env-bootstrap + default rc (mise, starship, zoxide) first, so the repo's settings layer on top. `~/.tmux.conf` takes precedence over Omarchy's `~/.config/tmux/tmux.conf`.
 
