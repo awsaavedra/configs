@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# setup.sh — minimal Omarchy add-on (vim + vf/vr + AI system layer). Idempotent; never overwrites
+# setup.sh — personal Omarchy add-on (vim + vf/vr + personal agent rules). Idempotent; never overwrites
 # an existing file. What it does and why: README.md "Setup details".
 #
 set -euo pipefail
@@ -67,34 +67,28 @@ mkdir -p "$HOME/.local/bin"
 ln -sfn "$REPO_DIR/scripts/port-ai-skills.sh" "$HOME/.local/bin/port-ai-skills"
 
 # --------------------------------------------------
-# 3. AI system layer — README "System (snapshots + manifest)"
+# 3. Personal layer on top of omarchy-ai (installed separately, see README)
 # --------------------------------------------------
-echo "[3/4] AI system layer..."
-ln -sfn "$REPO_DIR/scripts/ai-snapshot.sh" "$HOME/.local/bin/ai-snapshot"
-ln -sfn "$REPO_DIR/scripts/system-manifest.sh" "$HOME/.local/bin/system-manifest"
-
-# Global agent context: link each CLI's user-level context file where absent.
-for dst in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md"; do
-    src="$REPO_DIR/.ai/system/AGENTS.md"
-    if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
-        mkdir -p "$(dirname "$dst")"
-        ln -s "$src" "$dst"
-        echo "  Linked ${dst/#$HOME/\~} -> .ai/system/AGENTS.md"
-    elif [ "$(readlink -f "$dst")" != "$src" ]; then
-        KEPT+=("diff $src ${dst/#$HOME/\~}")
-    fi
-done
-
-# Omarchy post-update hook (omarchy hook install copies, so compare first).
-HOOK_SRC="$REPO_DIR/.ai/hooks/50-ai-configs-manifest"
-if ! cmp -s "$HOOK_SRC" "$HOME/.config/omarchy/hooks/post-update.d/50-ai-configs-manifest"; then
-    omarchy hook install post-update "$HOOK_SRC"
-    echo "  Installed Omarchy post-update hook 50-ai-configs-manifest"
+echo "[3/4] Personal agent rules + private manifest..."
+# Global Claude context: omarchy-ai adds its own import; this adds the personal rules.
+RULES_IMPORT="@$REPO_DIR/.ai/rules.md"
+CLAUDE_MD="$HOME/.claude/CLAUDE.md"
+if [ -L "$CLAUDE_MD" ]; then
+    KEPT+=("$CLAUDE_MD is a symlink — add: $RULES_IMPORT")
+elif ! grep -qxF "$RULES_IMPORT" "$CLAUDE_MD" 2>/dev/null; then
+    mkdir -p "$(dirname "$CLAUDE_MD")"
+    printf '\n# Personal session rules (configs repo)\n%s\n' "$RULES_IMPORT" >> "$CLAUDE_MD"
+    echo "  Added personal rules import to ~/.claude/CLAUDE.md"
 fi
 
-# The hook shim and claude/settings.json reference ~/ai-configs directly.
-if [ "$REPO_DIR" != "$HOME/ai-configs" ]; then
-    echo "  WARNING: repo is at $REPO_DIR, but the snapshot guard and post-update hook expect ~/ai-configs"
+# omarchy-ai's system-manifest writes here by default; point it into this private repo.
+MANIFEST_LINK="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-ai/manifest"
+if [ ! -e "$MANIFEST_LINK" ] && [ ! -L "$MANIFEST_LINK" ]; then
+    mkdir -p "$(dirname "$MANIFEST_LINK")" "$REPO_DIR/manifest"
+    ln -s "$REPO_DIR/manifest" "$MANIFEST_LINK"
+    echo "  Linked omarchy-ai manifest -> $REPO_DIR/manifest"
+elif [ "$(readlink -f "$MANIFEST_LINK")" != "$REPO_DIR/manifest" ]; then
+    KEPT+=("$MANIFEST_LINK should link to $REPO_DIR/manifest")
 fi
 
 # --------------------------------------------------

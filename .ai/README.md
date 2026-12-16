@@ -45,8 +45,6 @@ Where a tool lacks native support, keep the file in `.ai/` anyway — documents 
 
 [`rules.md`](rules.md) holds the cross-cutting AI rules (0–7) for every project; [`readme-template.md`](readme-template.md) is the repo-README skeleton plus high-impact rule examples for scaffolding a new project's docs. [`skills/`](skills/) implements the skills cataloged below — drop into any project's `.ai/skills/`, symlink into `.claude/skills/` per the tool mapping above, or run [`port-ai-skills`](../scripts/port-ai-skills.sh). The directory layout above is a **template** — apply per-project as needed.
 
-[`system/`](system/) is **host-scoped, not ported**: global agent context for this Omarchy machine ([`AGENTS.md`](system/AGENTS.md), linked into each CLI's user-level context file), the snapshot runbook ([`snapshots.md`](system/snapshots.md)), and a generated text manifest of system state. [`hooks/`](hooks/) holds its lifecycle scripts.
-
 ## Skills
 
 **Rule:** All rules must be dual-readable (human + agent) and losslessly compressed to minimum tokens.

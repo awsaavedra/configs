@@ -1,5 +1,0 @@
-#!/bin/bash
-# Omarchy post-update hook: refresh the ai-configs system manifest.
-# Install: omarchy hook install post-update ~/ai-configs/.ai/hooks/50-ai-configs-manifest
-# Thin shim — the logic lives in the repo so this copy rarely needs reinstalling.
-"$HOME/ai-configs/scripts/system-manifest.sh" || true

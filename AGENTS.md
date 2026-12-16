@@ -4,7 +4,7 @@ Session context for any AI agent (Claude Code, Cursor, Copilot, Codex, …) work
 
 ## What this repo is
 
-Operating-system and AI configuration for Omarchy — the agent system layer (`.ai/system/`, snapshot guard, manifest), portable AI rules + skills, and a minimal add-on bootstrap. Not a deployable product, not application code, not a library imported by other projects.
+Personal configuration on an Omarchy machine — shell/vim add-ons, Claude Code settings, portable AI rules + skills, the machine's private system manifest, and a minimal add-on bootstrap. The OS-level agent layer is the separate public repo omarchy-ai. Not a deployable product, not application code, not a library imported by other projects.
 
 ## Read first
 
@@ -17,5 +17,5 @@ Operating-system and AI configuration for Omarchy — the agent system layer (`.
 ## Agent notes
 
 - "Port … into my project" resolves to `port-ai-skills` (`scripts/port-ai-skills.sh`), run from the target repo.
-- System-level changes on this machine (packages, `/etc`, services, bootloader) follow [`.ai/system/AGENTS.md`](.ai/system/AGENTS.md) — snapshot first.
+- System-level changes on this machine follow omarchy-ai's host context (loaded globally) — `ai-snapshot` first. `manifest/` is generated: never hand-edit; never commit it for the user.
 - The README **Workflow** commit format overrides any tool default, attribution trailers included.

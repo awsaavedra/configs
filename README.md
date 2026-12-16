@@ -1,14 +1,15 @@
-# ai-configs
+# configs
 
 ## Project
 
-Operating-system and AI configuration for [Omarchy](https://omarchy.org/): how AI agents operate an Omarchy machine (global agent context, snapshot-before-change protocol and guard, a versionable system manifest) plus a portable AI-instruction layer (rules + skills) to port into projects. Omarchy owns the desktop and shell defaults; this repo adds the minimum on top and works with Omarchy's own commands (`omarchy snapshot`, `omarchy hook install`), never against them.
+Personal configuration on top of [Omarchy](https://omarchy.org/) and omarchy-ai (the separate public OS-level agent layer: host context, snapshot guard, system manifest — installed separately). This repo holds what is personal: shell/vim add-ons, Claude Code settings, the portable AI-instruction layer (rules + skills) to port into projects, and this machine's private system manifest. Omarchy owns the desktop and shell defaults; this repo adds the minimum on top.
 
 ## Quickstart
 
 ```bash
-git clone <this-repo> ~/ai-configs && cd ~/ai-configs
-bash scripts/setup.sh                          # Omarchy add-on: AI system layer + vf/vr (idempotent)
+bash ~/omarchy-ai/install.sh                   # first: the OS-level agent layer (separate public repo)
+git clone <this-repo> ~/workspace/configs && cd ~/workspace/configs
+bash scripts/setup.sh                          # personal add-on: vf/vr, personal rules, private manifest (idempotent)
 cd /path/to/project && port-ai-skills           # optional: port AI skills + rules into the current repo (asks: writing, coding, or both?)
 port-ai-skills --skills debug,security /path/to/project   # …or pick only what you need
 ```
@@ -21,28 +22,23 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 
 - Bootstrap: `bash scripts/setup.sh` — see [Setup details](#setup-details).
 - Port into a project: `port-ai-skills [--lane writing|coding|both] [--skills V] [--tool claude|ai|cursor] [--dry-run] [-q] [TARGET_DIR]` — see [Porting](#porting-port-ai-skills).
-- Snapshot before a system change: `ai-snapshot "<reason>" [-f|--force] [--polkit]` — `omarchy snapshot create` + stamp for the Claude guard; skips while the last stamp is fresh. See [System](#system-snapshots--manifest).
-- System manifest: `system-manifest [-o|--out DIR]` — rewrite `.ai/system/manifest/` (packages, services, hooks, agent-skill links, snapshots); review + commit the diff by hand. Runs automatically after `omarchy update` — see [System](#system-snapshots--manifest).
+- System manifest (omarchy-ai's `system-manifest`, auto-run after `omarchy update`): writes into `manifest/` here via the symlink setup.sh creates — review `git diff manifest/` and commit by hand.
 - Build / Test / Lint / Type-check: none — config repo. Validation is reading the file; lint non-trivial bash with `shellcheck`.
 
 ## Architecture
 
 ```
-ai-configs/
+configs/
 ├── .ai/                       # portable, CLI-agnostic AI layer
 │   ├── README.md              #   tool-agnostic structure template + skill catalog
 │   ├── rules.md               #   behavioral rules for any AI assistant, any project
 │   ├── roadmap.md             #   open gaps in the skill suite
-│   ├── system/                #   host-scoped (not ported): global agent context for the machine + snapshot runbook + manifest
-│   ├── hooks/                 #   lifecycle scripts for the system layer (Claude guard, Omarchy post-update)
 │   └── skills/                #   reusable SKILL.md clusters (losslessly compressed)
 ├── scripts/
-│   ├── setup.sh               # Omarchy add-on bootstrap (idempotent)
-│   ├── port-ai-skills.sh      # `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
-│   ├── ai-snapshot.sh         # `ai-snapshot`: Omarchy snapshot + guard stamp + reason log
-│   ├── system-manifest.sh     # `system-manifest`: system state → .ai/system/manifest/ as sorted text
-│   └── lib/snapshot-stamp.sh  # stamp path + freshness TTL, shared by ai-snapshot and the guard
-├── claude/                    # Claude Code settings (dark theme, snapshot-guard hook) + status line `(git-branch) | model | ctx%` → ~/.claude/
+│   ├── setup.sh               # personal add-on bootstrap (idempotent)
+│   └── port-ai-skills.sh      # `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
+├── manifest/                  # this machine's system state (omarchy-ai system-manifest output) — private
+├── claude/                    # Claude Code settings (dark theme, omarchy-ai snapshot-guard hook) + status line `(git-branch) | model | ctx%` → ~/.claude/
 ├── .bashrc                    # shell add-on sourced from Omarchy's ~/.bashrc: vf, vr
 ├── .vimrc                     # vim config (vf/vr open files in vim)
 └── AGENTS.md                  # session context for any AI agent (CLAUDE.md is a gitignored local pointer)
@@ -87,16 +83,8 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 
 1. `pacman -S --needed vim fzf ripgrep` — fzf and ripgrep ship with Omarchy, so usually only vim is new. No `-Syu` (run `omarchy-update` first if it fails).
 2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
-3. AI system layer ([System](#system-snapshots--manifest)): links `ai-snapshot` + `system-manifest` into `~/.local/bin`; symlinks `.ai/system/AGENTS.md` to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` where absent (a differing file is kept and listed); installs the Omarchy post-update hook via `omarchy hook install` when missing or changed. Warns if the repo isn't at `~/ai-configs` (the hook shim and guard path expect it).
+3. Personal layer on omarchy-ai: appends one `@<repo>/.ai/rules.md` import to `~/.claude/CLAUDE.md` (after omarchy-ai's host-context import, so every Claude session gets these rules); links omarchy-ai's manifest directory (`~/.local/state/omarchy-ai/manifest`) to `manifest/` here so the machine's state is versioned privately.
 4. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
-
-### System (snapshots + manifest)
-
-How AI agents operate this Omarchy machine. Snapper snapshots cover `/` only; `/home` is versioned here in git. [`.ai/system/AGENTS.md`](.ai/system/AGENTS.md) is the global agent context — Omarchy conventions, privilege, the snapshot protocol (`ai-snapshot "<reason>"` before any system change), and pulls in `.ai/rules.md`. [`.ai/system/snapshots.md`](.ai/system/snapshots.md) is the create / boot / restore runbook for both boot backends (Limine, systemd-boot).
-
-`ai-snapshot` takes the snapshot and stamps it; Claude Code's PreToolUse hook [`.ai/hooks/snapshot-guard.sh`](.ai/hooks/snapshot-guard.sh) (wired in `claude/settings.json`) denies system-changing commands until the stamp is fresh — an accident guard, not a security boundary. Stamp + TTL live in one place, `scripts/lib/snapshot-stamp.sh`; details in `snapshots.md`.
-
-`system-manifest` writes the system's state as sorted, timestamp-free text — Omarchy version, explicit + AUR packages, enabled system/user units, installed Omarchy hooks, agent-skill links, snapper list (when sudo is cached) — so `git diff .ai/system/manifest/` shows exactly what changed. The Omarchy post-update hook [`.ai/hooks/50-ai-configs-manifest`](.ai/hooks/50-ai-configs-manifest) (installed by `setup.sh` via `omarchy hook install`) reruns it after every update. It writes, never commits.
 
 ### Shell functions
 
