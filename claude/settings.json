@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash $HOME/.local/share/omarchy-ai/hooks/snapshot-guard.sh"
+            "command": "bash $HOME/.local/share/omarchy-assistant/hooks/snapshot-guard.sh"
           }
         ]
       }

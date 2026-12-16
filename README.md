@@ -2,12 +2,12 @@
 
 ## Project
 
-Personal configuration on top of [Omarchy](https://omarchy.org/) and omarchy-ai (the separate public OS-level agent layer: host context, snapshot guard, system manifest — installed separately). This repo holds what is personal: shell/vim add-ons, Claude Code settings, the portable AI-instruction layer (rules + skills) to port into projects, and this machine's private system manifest. Omarchy owns the desktop and shell defaults; this repo adds the minimum on top.
+Personal configuration on top of [Omarchy](https://omarchy.org/) and omarchy-assistant (the separate public OS-level agent layer: host context, snapshot guard, system manifest — installed separately). This repo holds what is personal: shell/vim add-ons, Claude Code settings, the portable AI-instruction layer (rules + skills) to port into projects, and this machine's private system manifest. Omarchy owns the desktop and shell defaults; this repo adds the minimum on top.
 
 ## Quickstart
 
 ```bash
-bash ~/omarchy-ai/install.sh                   # first: the OS-level agent layer (separate public repo)
+bash ~/omarchy-assistant/install.sh                   # first: the OS-level agent layer (separate public repo)
 git clone <this-repo> ~/workspace/configs && cd ~/workspace/configs
 bash scripts/setup.sh                          # personal add-on: vf/vr, personal rules, private manifest (idempotent)
 cd /path/to/project && port-ai-skills           # optional: port AI skills + rules into the current repo (asks: writing, coding, or both?)
@@ -22,27 +22,23 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 
 - Bootstrap: `bash scripts/setup.sh` — see [Setup details](#setup-details).
 - Port into a project: `port-ai-skills [--lane writing|coding|both] [--skills V] [--tool claude|ai|cursor] [--dry-run] [-q] [TARGET_DIR]` — see [Porting](#porting-port-ai-skills).
-- System manifest (omarchy-ai's `system-manifest`, auto-run after `omarchy update`): writes into `manifest/` here via the symlink setup.sh creates — review `git diff manifest/` and commit by hand.
+- System manifest (omarchy-assistant's `system-manifest`, auto-run after `omarchy update`): writes into `manifest/` here via the symlink setup.sh creates — review `git diff manifest/` and commit by hand.
 - Build / Test / Lint / Type-check: none — config repo. Validation is reading the file; lint non-trivial bash with `shellcheck`.
 
 ## Architecture
 
-```
-configs/
-├── .ai/                       # portable, CLI-agnostic AI layer
-│   ├── README.md              #   tool-agnostic structure template + skill catalog
-│   ├── rules.md               #   behavioral rules for any AI assistant, any project
-│   ├── roadmap.md             #   open gaps in the skill suite
-│   └── skills/                #   reusable SKILL.md clusters (losslessly compressed)
-├── scripts/
-│   ├── setup.sh               # personal add-on bootstrap (idempotent)
-│   └── port-ai-skills.sh      # `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
-├── manifest/                  # this machine's system state (omarchy-ai system-manifest output) — private
-├── claude/                    # Claude Code settings (dark theme, omarchy-ai snapshot-guard hook) + status line `(git-branch) | model | ctx%` → ~/.claude/
-├── .bashrc                    # shell add-on sourced from Omarchy's ~/.bashrc: vf, vr
-├── .vimrc                     # vim config (vf/vr open files in vim)
-└── AGENTS.md                  # session context for any AI agent (CLAUDE.md is a gitignored local pointer)
-```
+- `.ai/README.md` → tool-agnostic structure template + skill catalog
+- `.ai/rules.md` → behavioral rules for any AI assistant, any project
+- `.ai/readme-template.md` → README skeleton for new projects
+- `.ai/roadmap.md` → open gaps in the skill suite
+- `.ai/skills/` → reusable SKILL.md clusters (losslessly compressed)
+- `scripts/setup.sh` → personal add-on bootstrap (idempotent)
+- `scripts/port-ai-skills.sh` → `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
+- `manifest/` → this machine's system state (omarchy-assistant `system-manifest` output) — private
+- `claude/` → Claude Code settings (dark theme, omarchy-assistant snapshot-guard hook) + status line `(git-branch) | model | ctx%` → `~/.claude/`
+- `.bashrc` → shell add-on sourced from Omarchy's `~/.bashrc`: vf, vr
+- `.vimrc` → vim config (vf/vr open files in vim)
+- `AGENTS.md` → session context for any AI agent (`CLAUDE.md` is a gitignored local pointer)
 
 The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into another project's `.ai/skills/` or `.claude/skills/`, or run `port-ai-skills` to copy the whole layer.
 
@@ -83,7 +79,7 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 
 1. `pacman -S --needed vim fzf ripgrep` — fzf and ripgrep ship with Omarchy, so usually only vim is new. No `-Syu` (run `omarchy-update` first if it fails).
 2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
-3. Personal layer on omarchy-ai: appends one `@<repo>/.ai/rules.md` import to `~/.claude/CLAUDE.md` (after omarchy-ai's host-context import, so every Claude session gets these rules); links omarchy-ai's manifest directory (`~/.local/state/omarchy-ai/manifest`) to `manifest/` here so the machine's state is versioned privately.
+3. Personal layer on omarchy-assistant: appends one `@<repo>/.ai/rules.md` import to `~/.claude/CLAUDE.md` (after omarchy-assistant's host-context import, so every Claude session gets these rules); links omarchy-assistant's manifest directory (`~/.local/state/omarchy-assistant/manifest`) to `manifest/` here so the machine's state is versioned privately.
 4. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
 
 ### Shell functions

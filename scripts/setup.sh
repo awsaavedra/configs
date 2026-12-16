@@ -67,10 +67,10 @@ mkdir -p "$HOME/.local/bin"
 ln -sfn "$REPO_DIR/scripts/port-ai-skills.sh" "$HOME/.local/bin/port-ai-skills"
 
 # --------------------------------------------------
-# 3. Personal layer on top of omarchy-ai (installed separately, see README)
+# 3. Personal layer on top of omarchy-assistant (installed separately, see README)
 # --------------------------------------------------
 echo "[3/4] Personal agent rules + private manifest..."
-# Global Claude context: omarchy-ai adds its own import; this adds the personal rules.
+# Global Claude context: omarchy-assistant adds its own import; this adds the personal rules.
 RULES_IMPORT="@$REPO_DIR/.ai/rules.md"
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
 if [ -L "$CLAUDE_MD" ]; then
@@ -81,12 +81,12 @@ elif ! grep -qxF "$RULES_IMPORT" "$CLAUDE_MD" 2>/dev/null; then
     echo "  Added personal rules import to ~/.claude/CLAUDE.md"
 fi
 
-# omarchy-ai's system-manifest writes here by default; point it into this private repo.
-MANIFEST_LINK="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-ai/manifest"
+# omarchy-assistant's system-manifest writes here by default; point it into this private repo.
+MANIFEST_LINK="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-assistant/manifest"
 if [ ! -e "$MANIFEST_LINK" ] && [ ! -L "$MANIFEST_LINK" ]; then
     mkdir -p "$(dirname "$MANIFEST_LINK")" "$REPO_DIR/manifest"
     ln -s "$REPO_DIR/manifest" "$MANIFEST_LINK"
-    echo "  Linked omarchy-ai manifest -> $REPO_DIR/manifest"
+    echo "  Linked omarchy-assistant manifest -> $REPO_DIR/manifest"
 elif [ "$(readlink -f "$MANIFEST_LINK")" != "$REPO_DIR/manifest" ]; then
     KEPT+=("$MANIFEST_LINK should link to $REPO_DIR/manifest")
 fi
