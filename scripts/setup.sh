@@ -92,9 +92,9 @@ elif [ "$(readlink -f "$MANIFEST_LINK")" != "$REPO_DIR/manifest" ]; then
 fi
 
 # --------------------------------------------------
-# 4. Git identity + local agent adapter
+# 4. Git identity + post-AI hashing policy + local agent adapter
 # --------------------------------------------------
-echo "[4/4] Git identity..."
+echo "[4/4] Git identity + hashing policy..."
 # GitHub noreply address only (the Omarchy installer writes the address typed
 # at install time; a private address leaks into every commit).
 GIT_NOREPLY="4623144+awsaavedra@users.noreply.github.com"
@@ -104,6 +104,19 @@ if [ "$(git config --global user.email 2>/dev/null)" != "$GIT_NOREPLY" ]; then
 fi
 if [ -z "$(git config --global user.name 2>/dev/null)" ]; then
     git config --global user.name "Alexander Saavedra"
+fi
+
+# Post-AI hashing (README Rules): new repos start SHA-256; pushes from SHA-1
+# repos fail via a config-based pre-push hook that runs alongside repo hooks.
+if [ "$(git config --global init.defaultObjectFormat 2>/dev/null)" != sha256 ]; then
+    git config --global init.defaultObjectFormat sha256
+    echo "  Set git init.defaultObjectFormat -> sha256"
+fi
+PUSH_HOOK="$REPO_DIR/scripts/require-sha256-push.sh"
+if [ "$(git config --global hook.post-ai-hashing.command 2>/dev/null)" != "$PUSH_HOOK" ]; then
+    git config --global --replace-all hook.post-ai-hashing.event pre-push
+    git config --global hook.post-ai-hashing.command "$PUSH_HOOK"
+    echo "  Installed global pre-push hook: SHA-1 repos can't push"
 fi
 
 # CLAUDE.md is gitignored (per-CLI file): generate a pointer to AGENTS.md.

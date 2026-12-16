@@ -33,6 +33,7 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 - `.ai/roadmap.md` → open gaps in the skill suite
 - `.ai/skills/` → reusable SKILL.md clusters (losslessly compressed)
 - `scripts/setup.sh` → personal add-on bootstrap (idempotent)
+- `scripts/require-sha256-push.sh` → global pre-push hook: SHA-1 repos can't push (post-AI hashing policy)
 - `scripts/port-ai-skills.sh` → `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
 - `manifest/` → this machine's system state (omarchy-assistant `system-manifest` output) — private
 - `claude/` → Claude Code settings (dark theme, omarchy-assistant snapshot-guard hook) + status line `(git-branch) | model | ctx%` → `~/.claude/`
@@ -44,6 +45,7 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 
 ## Rules
 
+- **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos until they're upgraded — friction on purpose.
 - **Minimal installs.** `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file — Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
 - **Atomic docs.** Update `README.md` / `.ai/README.md` in the same commit as the thing they describe (`.ai/skills/software-engineering/SKILL.md` Documentation rules).
 - **No volatile enumerations.** No counts or exhaustive lists of growing collections (e.g. the skill set) — they go stale silently.
@@ -51,6 +53,8 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 - **No internet without permission** (`.ai/rules.md` rule 0 — the behavioral rules for any AI assistant, any project); secrets never enter the repo.
 - **CLI-agnostic, PII-safe.** The portable layer is `.ai/` + `AGENTS.md`. Per-CLI harness dirs (`.claude/`, `.cursor/`, `.copilot/`, …) and the generated `CLAUDE.md` pointer are gitignored — they carry session data / credentials and must never be committed.
 - IMPORTANT: this is a storage repo, not application code — most changes are single-file dotfile/`SKILL.md` tweaks. Don't add build systems, frameworks, or a test harness.
+
+\* *Post-quantum in practice.* SHA-1 fell to ordinary computers in 2017 (the SHAttered collision); SHA-256 keeps ~128-bit security against known quantum attacks. Git hashes protect integrity — nothing here is encryption.
 
 ## Workflow
 
@@ -80,7 +84,7 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 1. `pacman -S --needed vim fzf ripgrep` — fzf and ripgrep ship with Omarchy, so usually only vim is new. No `-Syu` (run `omarchy-update` first if it fails).
 2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
 3. Personal layer on omarchy-assistant: appends one `@<repo>/.ai/rules.md` import to `~/.claude/CLAUDE.md` (after omarchy-assistant's host-context import, so every Claude session gets these rules); links omarchy-assistant's manifest directory (`~/.local/state/omarchy-assistant/manifest`) to `manifest/` here so the machine's state is versioned privately.
-4. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
+4. Sets `init.defaultObjectFormat=sha256` and the global config-based pre-push hook `hook.post-ai-hashing` (runs alongside each repo's own hooks); sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
 
 ### Shell functions
 
