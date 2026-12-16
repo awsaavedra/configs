@@ -90,8 +90,9 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 `setup.sh` (Omarchy only; idempotent — a second run changes nothing):
 
 1. `pacman -S --needed vim fzf ripgrep` — fzf and ripgrep ship with Omarchy, so usually only vim is new. No `-Syu` (run `omarchy-update` first if it fails).
-2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`, `herdr` wrapper) — edits to the repo file apply in the next shell. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
-3. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
+2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`, `herdr` wrapper) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
+3. AI system layer ([System](#system-snapshots--manifest)): links `ai-snapshot` + `system-manifest` into `~/.local/bin`; symlinks `.ai/system/AGENTS.md` to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` where absent (a differing file is kept and listed); installs the Omarchy post-update hook via `omarchy hook install` when missing or changed. Warns if the repo isn't at `~/ai-configs` (the hook shim and guard path expect it).
+4. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
 
 Not installed by setup (Omarchy ships its own): the tmux and herdr configs — kept for `port-ai-skills --config`.
 
