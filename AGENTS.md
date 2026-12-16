@@ -4,7 +4,7 @@ Session context for any AI agent (Claude Code, Cursor, Copilot, Codex, …) work
 
 ## What this repo is
 
-Storage repo for personal configurations on an Omarchy machine — dotfiles, AI instruction templates, reusable skills, and a minimal add-on bootstrap. Not a deployable product, not application code, not a library imported by other projects.
+Operating-system and AI configuration for Omarchy — the agent system layer (`.ai/system/`, snapshot guard, manifest), portable AI rules + skills, and a minimal add-on bootstrap. Not a deployable product, not application code, not a library imported by other projects.
 
 ## Read first
 

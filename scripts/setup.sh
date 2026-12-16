@@ -27,7 +27,7 @@ sudo pacman -S --needed --noconfirm vim fzf ripgrep \
 echo "[2/4] Shell and dotfiles..."
 
 # ~/.bashrc stays Omarchy's; append one line sourcing the repo's add-on
-# (vf/vr/vg, herdr wrapper). Edits to the repo file apply on the next shell.
+# (vf/vr/vg). Edits to the repo file apply on the next shell.
 SOURCE_LINE="[[ -r \"$REPO_DIR/.bashrc\" ]] && source \"$REPO_DIR/.bashrc\""
 # A line sourcing another clone's configs .bashrc is repointed, not duplicated.
 STALE_RE='^\[\[ -r "[^"]*configs/\.bashrc" \]\] && source "[^"]*configs/\.bashrc"$'
@@ -37,7 +37,7 @@ elif grep -qE "$STALE_RE" "$HOME/.bashrc" 2>/dev/null; then
     sed -i -E "s|$STALE_RE|$(printf '%s' "$SOURCE_LINE" | sed 's/[&|\\]/\\&/g')|" "$HOME/.bashrc"
     echo "  Repointed configs .bashrc source line in ~/.bashrc -> $REPO_DIR"
 else
-    printf '\n# vf / vr / herdr — from the configs repo\n%s\n' "$SOURCE_LINE" >> "$HOME/.bashrc"
+    printf '\n# vf / vr — from the configs repo\n%s\n' "$SOURCE_LINE" >> "$HOME/.bashrc"
     echo "  Added configs .bashrc source line to ~/.bashrc"
 fi
 

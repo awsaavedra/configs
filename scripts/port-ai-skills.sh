@@ -17,16 +17,12 @@
 #      choose: back up to .bak + update, force update, skip, or view the diff.
 #      Preset with --backup / --force. Preview first with --dry-run.
 #   Scripted / no TTY: pass --lane writing|coding|both (no TTY and no flag =
-#   every skill). Exact picks: --skills / --config / --tools (see --help).
+#   every skill). Exact picks: --skills (see --help).
 #
-# port-ai-skills.sh — Port selected pieces of this configs repo into another project with
-# one command. Pick only what you need:
+# port-ai-skills.sh — Port AI skill clusters from .ai/skills/ (+ behavioral
+# rules.md) into another project with one command.
 #
-#   skills  — AI skill clusters from .ai/skills/  (+ behavioral rules.md)
-#   config  — dotfiles (vim / tmux / herdr / bash)
-#   tools   — a generated scripts/install-tools.sh for the CLI tools you choose
-#
-# With no category flag it asks the lane question (TTY) and ports that lane's
+# With no selection flag it asks the lane question (TTY) and ports that lane's
 # skills + rules (auto-detecting the target's AI tool: .claude / .cursor / .ai).
 # Idempotent: re-running re-syncs and reports
 # created / updated / unchanged. Writes only inside TARGET.
@@ -57,8 +53,6 @@ EXPLICIT_CATEGORY=0
 LANE=""              # writing|coding|both — resolves to a skill list via CATALOG
 
 SEL_SKILLS=""        # "all" or comma list of cluster names
-SEL_CONFIG=""        # "all" or comma list of config names
-SEL_TOOLS=""         # "all" or comma list of tool names
 
 CREATED=0
 UPDATED=0
@@ -69,44 +63,11 @@ CONFLICT_MODE=""     # backup|force|skip — preset by --backup/--force, else as
 ACTION=""
 TS="$(date +%Y%m%d-%H%M%S)"
 
-# ---- catalogs --------------------------------------------------------------
-
-CONFIG_ALL="vim tmux herdr bash"
-# config name -> repo-relative source paths (one per line)
-config_paths() {
-    case "$1" in
-        vim)   printf '%s\n' ".vimrc" ;;
-        tmux)  printf '%s\n' ".tmux.conf" ".config/tmux/themes/tokyonight_moon.tmux" ".config/tmux/pane-color.sh" ;;
-        herdr) printf '%s\n' ".config/herdr/config.toml" ;;
-        bash)  printf '%s\n' ".bashrc" ;;
-        *)     return 1 ;;
-    esac
-}
-
-TOOLS_ALL="fzf ripgrep fd bat jq tree htop tmux vim git curl"
-# tool name -> "apt_pkg brew_pkg pacman_pkg"
-tool_pkgs() {
-    case "$1" in
-        fzf)        echo "fzf fzf fzf" ;;
-        ripgrep|rg) echo "ripgrep ripgrep ripgrep" ;;
-        fd|fd-find) echo "fd-find fd fd" ;;
-        bat)        echo "bat bat bat" ;;
-        jq)         echo "jq jq jq" ;;
-        tree)       echo "tree tree tree" ;;
-        htop)       echo "htop htop htop" ;;
-        tmux)       echo "tmux tmux tmux" ;;
-        vim)        echo "vim vim vim" ;;
-        git)        echo "git git git" ;;
-        curl)       echo "curl curl curl" ;;
-        *)          return 1 ;;
-    esac
-}
-
 usage() {
     cat <<'EOF'
 Usage: port-ai-skills [OPTIONS] [TARGET_DIR]
 
-Port selected parts of this configs repo into TARGET_DIR (default: current dir). With no category flag,
+Port AI skills + rules from this configs repo into TARGET_DIR (default: current dir). With no selection flag,
 asks "Is this repository for writing, coding, or both?" (3-option menu) and ports
 that lane's skills + rules.md, mapping to the AI tool detected in TARGET_DIR.
 Without a TTY it skips the question and ports all skills.
@@ -116,11 +77,8 @@ Lane (skills by catalog lane in .ai/README.md; replaces --skills):
   --lane coding    Software + Both lanes.
   --lane both      Every skill.
 
-Categories (combine freely; value is `all` or a comma list):
+Selection (value is `all` or a comma list):
   --skills VALUE   AI skill clusters into the target's skills dir (+ rules).
-  --config VALUE   Dotfiles: vim, tmux, herdr, bash.
-  --tools  VALUE   Generate scripts/install-tools.sh for: fzf, ripgrep, fd, bat,
-                   jq, tree, htop, tmux, vim, git, curl.
   --no-rules       Skip rules.md (.ai/rules.md + context-file wiring).
 
 With any skills port, .ai/README.md + readme-template.md (+ rules.md) are
@@ -128,7 +86,7 @@ copied into TARGET/.ai/ for agent/human context.
 
 Other:
   --tool claude|ai|cursor   Force AI layout for skills/rules (skip auto-detect).
-  --list                    List available skills / config / tools and exit.
+  --list                    List available skills and exit.
   --dry-run                 Print what would change; write nothing.
   --backup                  Target file differs from configs: save it as
                             <file>.bak.<timestamp>, then update.
@@ -149,7 +107,6 @@ Examples:
   port-ai-skills ../proj                       # explicit target
   port-ai-skills --lane coding                 # coding lane, no prompt
   port-ai-skills --skills debug,security       # two clusters only
-  port-ai-skills --config vim,tmux --tools fzf,fd,bat
   port-ai-skills --list
 
 Exit codes: 0 ok · 1 usage · 2 target missing · 3 source missing
@@ -303,68 +260,6 @@ wire_rules() {
     sync_file "$new" "$ctx" 1
 }
 
-port_config() {
-    local want="$1" names name p
-    if [ "$want" = all ]; then names="$CONFIG_ALL"; else names="${want//,/ }"; fi
-    for name in $names; do
-        if ! config_paths "$name" >/dev/null 2>&1; then
-            err "unknown config: $name (have: $CONFIG_ALL)"; continue
-        fi
-        while IFS= read -r p; do
-            [ -f "$REPO_DIR/$p" ] || { err "missing source: $p"; continue; }
-            sync_file "$REPO_DIR/$p" "$TARGET/$p"
-        done < <(config_paths "$name")
-    done
-}
-
-port_tools() {
-    local want="$1" names name pair apt brew pac rest apt_list="" brew_list="" pac_list=""
-    if [ "$want" = all ]; then names="$TOOLS_ALL"; else names="${want//,/ }"; fi
-    for name in $names; do
-        if ! pair="$(tool_pkgs "$name")"; then
-            err "unknown tool: $name (have: $TOOLS_ALL)"; continue
-        fi
-        apt="${pair%% *}"; rest="${pair#* }"; brew="${rest%% *}"; pac="${rest##* }"
-        apt_list+="$apt "; brew_list+="$brew "; pac_list+="$pac "
-    done
-    [ -n "$apt_list" ] || { err "no valid tools selected"; return; }
-
-    local out="$TARGET/scripts/install-tools.sh" tmp="$TMP_DIR/install-tools.sh"
-    cat > "$tmp" <<EOF
-#!/usr/bin/env bash
-# install-tools.sh — generated by configs/scripts/port-ai-skills.sh
-# Installs the CLI tools selected when this project was ported. Idempotent.
-set -euo pipefail
-
-APT_PKGS=(${apt_list})
-BREW_PKGS=(${brew_list})
-PACMAN_PKGS=(${pac_list})
-
-if command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed --noconfirm "\${PACMAN_PKGS[@]}"
-elif command -v apt >/dev/null 2>&1; then
-    sudo apt update && sudo apt install -y "\${APT_PKGS[@]}"
-elif command -v brew >/dev/null 2>&1; then
-    brew install "\${BREW_PKGS[@]}"
-else
-    echo "No pacman, apt or brew found. Install manually: \${APT_PKGS[*]}" >&2
-    exit 1
-fi
-
-# Debian/Ubuntu ship bat as 'batcat' and fd as 'fdfind' — add ~/.local/bin shims.
-mkdir -p "\$HOME/.local/bin"
-if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
-    ln -sf "\$(command -v batcat)" "\$HOME/.local/bin/bat"
-fi
-if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
-    ln -sf "\$(command -v fdfind)" "\$HOME/.local/bin/fd"
-fi
-echo "Tools installed: \${APT_PKGS[*]}"
-EOF
-    sync_file "$tmp" "$out"
-    if [ "$DRY_RUN" -eq 0 ] && [ -f "$out" ]; then chmod +x "$out"; fi
-}
-
 # lane_skills HEADING — skill names listed under "### HEADING" in CATALOG.
 lane_skills() {
     awk -v h="### $1" '$0 == h { on = 1; next } /^### / { on = 0 } on' "$CATALOG" \
@@ -440,8 +335,6 @@ list_catalog() {
     printf 'skills:\n'
     local d
     for d in "$SKILLS_SRC"/*/; do [ -d "$d" ] && printf '  %s\n' "$(basename "$d")"; done
-    printf 'config:\n  %s\n' "$CONFIG_ALL"
-    printf 'tools:\n  %s\n' "$TOOLS_ALL"
 }
 
 # ---- parse args ------------------------------------------------------------
@@ -453,10 +346,6 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --skills)   need_val "$@"; shift; SEL_SKILLS="$1"; EXPLICIT_CATEGORY=1 ;;
         --skills=*) SEL_SKILLS="${1#--skills=}"; EXPLICIT_CATEGORY=1 ;;
-        --config)   need_val "$@"; shift; SEL_CONFIG="$1"; EXPLICIT_CATEGORY=1 ;;
-        --config=*) SEL_CONFIG="${1#--config=}"; EXPLICIT_CATEGORY=1 ;;
-        --tools)    need_val "$@"; shift; SEL_TOOLS="$1"; EXPLICIT_CATEGORY=1 ;;
-        --tools=*)  SEL_TOOLS="${1#--tools=}"; EXPLICIT_CATEGORY=1 ;;
         --lane)     need_val "$@"; shift; LANE="$1"; EXPLICIT_CATEGORY=1 ;;
         --lane=*)   LANE="${1#--lane=}"; EXPLICIT_CATEGORY=1 ;;
         --no-rules) DO_RULES=0 ;;
@@ -547,18 +436,6 @@ if [ -n "$SEL_SKILLS" ]; then
         sync_file "$REPO_DIR/.ai/$doc" "$TARGET/.ai/$doc"
     done
     if [ "$DO_RULES" -eq 1 ]; then sync_file "$RULES_SRC" "$TARGET/.ai/rules.md"; fi
-fi
-
-if [ -n "$SEL_CONFIG" ]; then
-    log ""
-    log "Config ($SEL_CONFIG) ->"
-    port_config "$SEL_CONFIG"
-fi
-
-if [ -n "$SEL_TOOLS" ]; then
-    log ""
-    log "Tools  ($SEL_TOOLS) -> scripts/install-tools.sh"
-    port_tools "$SEL_TOOLS"
 fi
 
 log ""
