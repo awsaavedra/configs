@@ -17,4 +17,5 @@ Storage repo for personal configurations on an Omarchy machine — dotfiles, AI 
 ## Agent notes
 
 - "Port … into my project" resolves to `port-ai-skills` (`scripts/port-ai-skills.sh`), run from the target repo.
+- System-level changes on this machine (packages, `/etc`, services, bootloader) follow [`.ai/system/AGENTS.md`](.ai/system/AGENTS.md) — snapshot first.
 - The README **Workflow** commit format overrides any tool default, attribution trailers included.

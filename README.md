@@ -31,6 +31,8 @@ configs/
 ├── .ai/                       # portable, CLI-agnostic AI layer
 │   ├── README.md              #   tool-agnostic structure template + skill catalog
 │   ├── rules.md               #   behavioral rules for any AI assistant, any project
+│   ├── system/                #   host-scoped (not ported): global agent context for this machine + snapshot runbook + manifest
+│   ├── hooks/                 #   lifecycle scripts for the system layer (Claude guard, Omarchy post-update)
 │   └── skills/                #   reusable SKILL.md clusters (losslessly compressed)
 ├── scripts/
 │   ├── setup.sh               # minimal Omarchy add-on bootstrap (idempotent)
@@ -88,6 +90,10 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 3. Sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
 
 Not installed by setup (Omarchy ships its own): the tmux and herdr configs — kept for `port-ai-skills --config`.
+
+### System (snapshots + manifest)
+
+How AI agents operate this Omarchy machine. Snapper snapshots cover `/` only; `/home` is versioned here in git. [`.ai/system/AGENTS.md`](.ai/system/AGENTS.md) is the global agent context — Omarchy conventions, privilege, the snapshot protocol (`ai-snapshot "<reason>"` before any system change), and pulls in `.ai/rules.md`. [`.ai/system/snapshots.md`](.ai/system/snapshots.md) is the create / boot / restore runbook for both boot backends (Limine, systemd-boot).
 
 ### Shell functions
 
