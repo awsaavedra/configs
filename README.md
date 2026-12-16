@@ -66,6 +66,14 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 
 Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / Codex / Copilot) · idempotent (`setup.sh` and `port-ai-skills` re-run safely) · local-first and non-destructive (writes only where told; never overwrites existing files; self-port guards prevent surprises) · read-only reference for the outside world.
 
+## Roadmap
+
+Open items for the next session:
+
+- 🔵 **Upgrade this repo to SHA-256, then push.** Every commit since the split is local only: the post-AI hashing pre-push hook refuses SHA-1 by design. Steps: `scripts/require-sha256-push.sh` prints them (new empty SHA-256 GitHub repo, `fast-export | fast-import`, push).
+- 🔵 **Review and commit `manifest/`** — your first system-state snapshot, written by `system-manifest`. Agents never commit it for you.
+- 🔵 Same SHA-256 upgrade for the other local repos; machine-specific follow-ups live in omarchy-assistant's gitignored `docs/local-roadmap.md`.
+
 ## Out of scope
 
 - Not a deployable product, library, or application code.
