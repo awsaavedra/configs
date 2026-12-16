@@ -21,6 +21,7 @@ Bash · Vim · Tmux · Markdown. Target: Omarchy (Arch). No runtime, build graph
 
 - Bootstrap: `bash scripts/setup.sh` — see [Setup details](#setup-details).
 - Port into a project: `port-ai-skills [--lane writing|coding|both] [--skills V] [--config V] [--tools V] [--tool claude|ai|cursor] [--dry-run] [-q] [TARGET_DIR]` — see [Porting](#porting-port-ai-skills).
+- System manifest: `system-manifest [--out DIR]` — rewrite `.ai/system/manifest/` (packages, services, hooks, agent-skill links, snapshots); review + commit the diff by hand. Runs automatically after `omarchy update` — see [System](#system-snapshots--manifest).
 - Slim a VM image: `sudo bash scripts/vm-linux-script-minify.sh` — run as root inside the VM before export.
 - Build / Test / Lint / Type-check: none — config repo. Validation is reading the file; lint non-trivial bash with `shellcheck`.
 
@@ -37,6 +38,7 @@ configs/
 ├── scripts/
 │   ├── setup.sh               # minimal Omarchy add-on bootstrap (idempotent)
 │   ├── port-ai-skills.sh      # `port-ai-skills`: port skills / configs / CLI-tools into another project (selective; auto-detects AI tool)
+│   ├── system-manifest.sh     # `system-manifest`: system state → .ai/system/manifest/ as sorted text
 │   └── vm-linux-script-minify.sh  # zero/compress a VM image before export
 ├── claude/                    # Claude Code settings (dark theme) + status line `(git-branch) | model | ctx%` → ~/.claude/
 ├── .config/                   # XDG config, mirrored into ~/.config/
@@ -94,6 +96,8 @@ Not installed by setup (Omarchy ships its own): the tmux and herdr configs — k
 ### System (snapshots + manifest)
 
 How AI agents operate this Omarchy machine. Snapper snapshots cover `/` only; `/home` is versioned here in git. [`.ai/system/AGENTS.md`](.ai/system/AGENTS.md) is the global agent context — Omarchy conventions, privilege, the snapshot protocol (`ai-snapshot "<reason>"` before any system change), and pulls in `.ai/rules.md`. [`.ai/system/snapshots.md`](.ai/system/snapshots.md) is the create / boot / restore runbook for both boot backends (Limine, systemd-boot).
+
+`system-manifest` writes the system's state as sorted, timestamp-free text — Omarchy version, explicit + AUR packages, enabled system/user units, installed Omarchy hooks, agent-skill links, snapper list (when sudo is cached) — so `git diff .ai/system/manifest/` shows exactly what changed. The Omarchy post-update hook [`.ai/hooks/50-ai-configs-manifest`](.ai/hooks/50-ai-configs-manifest) (installed by `setup.sh` via `omarchy hook install`) reruns it after every update. It writes, never commits.
 
 ### Shell functions
 
