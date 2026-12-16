@@ -1,95 +1,122 @@
 #!/usr/bin/env bash
 #
 # Claude Code PreToolUse hook (matcher: Bash). Denies system-changing commands
-# until `ai-snapshot` has stamped a fresh snapshot. Accident guard, not a
-# sandbox: quoted strings and heredoc bodies are ignored, so text that merely
-# mentions a command (commit messages, docs) passes. Bypass:
+# until `ai-snapshot` has stamped a fresh snapshot.
+# Accident guard, NOT a security boundary: quoted strings and heredoc bodies
+# are ignored (so commit messages and docs that mention a command pass), and
+# `bash -c "…"` / eval are not inspected. Claude Code's permission prompts stay
+# the real control. Bypass (set in the harness env, not per command):
 # AI_SNAPSHOT_GUARD=off. Runbook: .ai/system/snapshots.md.
 #
 set -uo pipefail
 
 [ "${AI_SNAPSHOT_GUARD:-on}" = off ] && exit 0
 
-TTL="${AI_SNAPSHOT_TTL:-14400}"
-STAMP="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-configs/last-snapshot"
-if [ -f "$STAMP" ] && [ $(( $(date +%s) - $(stat -c %Y "$STAMP") )) -lt "$TTL" ]; then
-    exit 0
+HOOK_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=SCRIPTDIR/../../scripts/lib/snapshot-stamp.sh
+source "$HOOK_DIR/../../scripts/lib/snapshot-stamp.sh" \
+    || { echo "snapshot-guard: scripts/lib/snapshot-stamp.sh missing, blocking." >&2; exit 2; }
+
+# Fail secure: exit 2 blocks the tool call and shows stderr to the agent.
+if ! command -v jq >/dev/null; then
+    echo "snapshot-guard: jq missing — cannot inspect commands, blocking. Install jq or set AI_SNAPSHOT_GUARD=off." >&2
+    exit 2
 fi
 
-cmd="$(jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
-[ -n "$cmd" ] || exit 0
+deny() {
+    jq -n --arg r "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
+    exit 0
+}
 
-# Drop heredoc bodies, then quoted strings, then split into simple commands.
-segments="$(printf '%s\n' "$cmd" \
-    | awk '
-        skip { t=$0; sub(/^[ \t]+/, "", t); if (t == delim) skip=0; next }
+# Strip heredoc bodies and quoted strings; one simple command per output line.
+simple_commands() {
+    awk '
+        skip { t = $0; sub(/^[ \t]+/, "", t); if (t == delim) skip = 0; next }
         match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*/) {
-            d=substr($0, RSTART, RLENGTH); sub(/^<<-?[ \t]*["\047]?/, "", d); delim=d; skip=1
+            delim = substr($0, RSTART, RLENGTH); sub(/^<<-?[ \t]*["\047]?/, "", delim); skip = 1
         }
         { print }' \
     | sed -E "s/'[^']*'//g; s/\"([^\"\\\\]|\\\\.)*\"//g" \
-    | tr ';|&()`' '\n')"
+    | tr ';|&()`' '\n'
+}
 
-risky() {
-    local w=("$@") i=0
-    # Skip env assignments and transparent wrappers.
-    while [ $i -lt ${#w[@]} ]; do
-        case "${w[$i]}" in
-            *=*|command|exec|time|nohup|env|then|do|else|'{'|'!') i=$((i + 1)) ;;
+# Drop leading env assignments and transparent wrappers; print the rest.
+strip_wrappers() {
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            *=*|command|exec|time|nohup|env|then|do|else|'{'|'!') shift ;;
             *) break ;;
         esac
     done
-    local c="${w[$i]:-}" rest=("${w[@]:$((i + 1))}")
-    c="${c##*/}"
-    case " ${rest[*]} " in *" --help "*|*" -h "*) return 1 ;; esac
-    case "$c" in
-        sudo|pkexec|doas|run0)
-            # Elevation is risky unless it only wraps something allowed.
-            [ ${#rest[@]} -eq 0 ] && return 0
-            local j=0
-            while [ $j -lt ${#rest[@]} ] && [[ ${rest[$j]} == -* ]]; do j=$((j + 1)); done
-            [ $j -ge ${#rest[@]} ] && return 0
-            allowed "${rest[@]:$j}" && return 1
-            return 0 ;;
-        pacman|yay|paru)
-            [ "$c" != pacman ] && [ ${#rest[@]} -eq 0 ] && return 0  # bare yay/paru = upgrade
-            local a
-            for a in "${rest[@]}"; do
-                case "$a" in
-                    -S*) [[ $a =~ ^-S[silgp]+$ ]] || return 0 ;;
-                    -R*|-U*|-D*|--sync|--remove|--upgrade|--database) return 0 ;;
-                esac
-            done
-            return 1 ;;
-        omarchy)
-            case "${rest[0]:-}" in pkg|install|remove|uninstall|refresh|reinstall|setup) return 0 ;; esac
-            return 1 ;;
-        omarchy-pkg-*|omarchy-install*|omarchy-remove*|omarchy-refresh*|omarchy-reinstall*|omarchy-setup*) return 0 ;;
-        systemctl)
-            case " ${rest[*]} " in *" --user "*) return 1 ;; esac
-            case " ${rest[*]} " in *" enable "*|*" disable "*|*" mask "*|*" unmask "*) return 0 ;; esac
-            return 1 ;;
-        mkinitcpio|limine*|bootctl) return 0 ;;
-    esac
-    return 1
+    printf '%s\n' "$@"
 }
 
-allowed() {
-    while [ $# -gt 0 ] && { [ "$1" = env ] || [[ $1 == *=* ]]; }; do shift; done
+# Commands that elevate but only to take the snapshot / run the self-snapshotting update.
+is_allowed() {
     case "${1##*/}" in
         ai-snapshot|ai-snapshot.sh|omarchy-snapshot|omarchy-update) return 0 ;;
-        omarchy) case "${2:-}" in snapshot|update) return 0 ;; esac ;;
+        omarchy) [[ ${2:-} == snapshot || ${2:-} == update ]] ;;
+        *) return 1 ;;
     esac
+}
+
+elevation_is_risky() {
+    while [ $# -gt 0 ] && [[ $1 == -* ]]; do shift; done
+    [ $# -eq 0 ] && return 0
+    local inner; mapfile -t inner < <(strip_wrappers "$@")
+    ! is_allowed "${inner[@]}"
+}
+
+# -S with only read-only modifiers (search/info/list/groups/print) is a query.
+package_manager_is_risky() {
+    local tool="$1"; shift
+    [ "$tool" != pacman ] && [ $# -eq 0 ] && return 0  # bare yay/paru = full upgrade
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            -S*) [[ $arg =~ ^-S[silgp]+$ ]] || return 0 ;;
+            -R*|-U*|-D*|--sync|--remove|--upgrade|--database) return 0 ;;
+        esac
+    done
     return 1
 }
 
-while IFS= read -r seg; do
-    read -r -a words <<< "$seg"
+systemctl_is_risky() {
+    [[ " $* " == *" --user "* ]] && return 1
+    [[ " $* " =~ \ (enable|disable|mask|unmask)\  ]]
+}
+
+is_risky() {
+    local cmd="${1##*/}"; shift
+    [[ " $* " == *" --help "* || " $* " == *" -h "* ]] && return 1
+    case "$cmd" in
+        sudo|pkexec|doas|run0) elevation_is_risky "$@" ;;
+        pacman|yay|paru) package_manager_is_risky "$cmd" "$@" ;;
+        omarchy) [[ ${1:-} =~ ^(pkg|install|remove|uninstall|refresh|reinstall|setup)$ ]] ;;
+        omarchy-pkg-*|omarchy-install*|omarchy-remove*|omarchy-refresh*|omarchy-reinstall*|omarchy-setup*) return 0 ;;
+        systemctl) systemctl_is_risky "$@" ;;
+        mkinitcpio|limine*|bootctl) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+command_text="$(jq -r '.tool_input.command // empty')"
+[ -n "$command_text" ] || exit 0
+
+# The stamp is ai-snapshot's alone — an agent forging it would self-approve.
+if [[ $command_text == *last-snapshot* ]]; then
+    deny "Writing the snapshot stamp directly is not allowed. Run: ai-snapshot \"<reason>\""
+fi
+
+stamp_is_fresh && exit 0
+
+while IFS= read -r segment; do
+    read -r -a words <<< "$segment"
     [ ${#words[@]} -eq 0 ] && continue
-    if risky "${words[@]}"; then
-        reason="System change without a recent snapshot (guard matched: ${seg# }). Run: ai-snapshot \"<reason>\" — then retry. Runbook: ~/ai-configs/.ai/system/snapshots.md"
-        jq -n --arg r "$reason" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
-        exit 0
+    mapfile -t words < <(strip_wrappers "${words[@]}")
+    [ ${#words[@]} -eq 0 ] && continue
+    if is_risky "${words[@]}"; then
+        deny "System change without a recent snapshot (matched: ${segment# }). Run: ai-snapshot \"<reason>\" — then retry. Runbook: ~/ai-configs/.ai/system/snapshots.md"
     fi
-done <<< "$segments"
+done < <(printf '%s\n' "$command_text" | simple_commands)
 exit 0

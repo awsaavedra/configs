@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# system-manifest — write this machine's system state as sorted text into
+# system-manifest [-o|--out DIR] — write this machine's system state as sorted text into
 # .ai/system/manifest/ (or --out DIR) so git diffs show real change only.
 # No prompts (snapper list needs cached sudo, else skipped); never runs git.
 # Context: .ai/system/snapshots.md, README "System".
@@ -12,7 +12,7 @@ OUT="$REPO_DIR/.ai/system/manifest"
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
+        -o|--out) OUT="${2:?--out needs a directory}"; shift 2 ;;
         -h|--help) sed -n '3,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 1 ;;
     esac

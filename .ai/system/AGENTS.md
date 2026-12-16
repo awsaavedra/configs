@@ -17,7 +17,8 @@ Read and follow `~/ai-configs/.ai/rules.md`.
 ## Snapshot protocol
 
 - Before any system-level change — packages, `/etc`, system services, bootloader/initramfs, `omarchy refresh|reinstall|setup` — run `ai-snapshot "<reason>"`. `omarchy update` snapshots itself.
-- One snapshot covers a work session (TTL, default 4h): snapper keeps 5, so extra snapshots evict Omarchy's update snapshots. Never edit snapper config.
+- No terminal → `ai-snapshot --polkit "<reason>"` (graphical prompt; the user approves). Never write the stamp yourself.
+- One snapshot covers a work session: snapper keeps 5, so extra snapshots evict Omarchy's update snapshots. Never edit snapper config.
 - Claude Code enforces this with a PreToolUse guard; other agents follow it by rule.
 - Restore/boot runbook: `~/ai-configs/.ai/system/snapshots.md`.
 

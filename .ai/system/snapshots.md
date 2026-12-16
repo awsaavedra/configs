@@ -9,13 +9,17 @@ Runbook for humans + agents. Upstream: Omarchy manual → *System snapshots*.
 
 ## Create
 
-- `ai-snapshot "<reason>"` — wraps `omarchy snapshot create`; `sudo` with a terminal, `pkexec` (polkit dialog) without. Logs `date | omarchy version | reason` to `~/.local/state/ai-configs/snapshots.log` (snapper's description is only the version). Skips if one was taken within `AI_SNAPSHOT_TTL` seconds (default 14400); `--force` overrides.
-- Stamp `$XDG_RUNTIME_DIR/ai-configs/last-snapshot` (tmpfs — cleared on reboot) is what the guard reads.
+- `ai-snapshot "<reason>"` — wraps `omarchy snapshot create` (elevates with `sudo`). Without a terminal or cached sudo it exits 2; `--polkit` opts into the graphical polkit prompt, with root's PATH limited to system dirs. Logs `date | omarchy version | reason` to `~/.local/state/ai-configs/snapshots.log` (snapper's description is only the version). Skips while the last stamp is fresh; `-f` overrides. Stamp location + TTL (`AI_SNAPSHOT_TTL`): [`scripts/lib/snapshot-stamp.sh`](../../scripts/lib/snapshot-stamp.sh) — tmpfs, so a reboot clears it.
 - List: `sudo snapper -c root list` · tracked copy in `manifest/snapshots` after `system-manifest`.
 
 ## Guard (Claude Code)
 
-`.ai/hooks/snapshot-guard.sh`, a PreToolUse hook on Bash, denies system-changing commands (pacman/yay/paru `-S/-R/-U`, `omarchy pkg|install|remove|refresh|reinstall|setup`, `sudo`, `pkexec`, system `systemctl enable|disable|mask`, `mkinitcpio`, `limine*`) until a snapshot stamp is fresh. Allowed through: `ai-snapshot`, `omarchy snapshot`, `omarchy update`, read-only queries. Bypass for one shell: `AI_SNAPSHOT_GUARD=off`. Other agents: protocol by rule in `AGENTS.md`.
+[`.ai/hooks/snapshot-guard.sh`](../hooks/snapshot-guard.sh), a PreToolUse hook on Bash, denies system-changing commands — package changes, Omarchy install/refresh/setup, privilege elevation, system service enablement, bootloader/initramfs; the script's `is_risky` is the authoritative list — until the stamp is fresh. Snapshot-taking and `omarchy update` pass; so does anything quoted or in a heredoc body. It also denies any command touching the stamp file, so an agent can't approve itself.
+
+- **Accident guard, not a security boundary:** `bash -c "…"` / `eval` aren't inspected. Claude Code's permission prompts remain the control.
+- **Fails secure:** a missing `jq` or stamp library blocks Bash (exit 2) rather than passing everything.
+- **Bypass:** `AI_SNAPSHOT_GUARD=off` in the environment Claude Code starts with (a per-command prefix doesn't reach the hook).
+- Other agents follow the protocol by rule (`AGENTS.md`).
 
 ## Boot / restore
 
