@@ -56,10 +56,7 @@ install_new() {
 }
 
 install_new "$REPO_DIR/.vimrc" "$HOME/.vimrc"
-# Claude Code config: the statusline script is only useful with this settings.json.
-if [ ! -e "$HOME/.claude/settings.json" ]; then
-    install_new "$REPO_DIR/claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
-fi
+# Claude Code config (status line comes from omarchy-assistant).
 install_new "$REPO_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 
 # port-ai-skills on PATH (Omarchy puts ~/.local/bin there); a symlink tracks edits.

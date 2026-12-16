@@ -3,7 +3,7 @@
   "model": "opus",
   "statusLine": {
     "type": "command",
-    "command": "bash $HOME/.claude/statusline-command.sh"
+    "command": "bash $HOME/.local/share/omarchy-assistant/hooks/statusline.sh"
   },
   "hooks": {
     "PreToolUse": [

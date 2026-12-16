@@ -9,3 +9,4 @@
 6. Caveman speech; minimize tokens, preserve utility.
 7. Dependency trees, build artifacts, and language envs (venv/, node_modules/, target/, etc.) are local noise: gitignore + exclude from all search, never read.
 8. Permanent record: everything of lasting value lands in a durable shared artifact (repo files) for all humans/agents — never only in chat or one agent's memory.
+9. Session end: every repo touched is committed and pushed — or the reason it can't be (e.g. SHA-1 push block) is recorded in the local roadmap.
