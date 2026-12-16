@@ -1,6 +1,6 @@
 ---
 name: testing
-description: How to design tests, not just run them. /testing — TDD cycle, pyramid, what-to-test, equivalence partitioning, boundary value analysis, test doubles at seams, property-based testing, characterization tests for legacy code, test smells. Triggers: /testing · "how should I test this" · "what tests do I need" · "is this testable" · "write tests for" · "mock or not" · "test coverage" · "TDD" · "boundary testing" · "input testing".
+description: How to design tests, not just run them. /testing — TDD cycle, pyramid, what-to-test, isolation (setup/teardown, every state root redirected), equivalence partitioning, boundary value analysis, test doubles at seams, property-based testing, characterization tests for legacy code, test smells. Triggers: /testing · "how should I test this" · "what tests do I need" · "is this testable" · "write tests for" · "mock or not" · "test coverage" · "TDD" · "boundary testing" · "input testing".
 when_to_use: Designing a test suite or deciding what and how to test a change. Pairs with software-engineering §Architecture (seams make code testable), debug (the failing-test-first gate), code-review (test currency), and rules.md rule 4. Not for chasing a specific failure — use debug; not for evaluating whether an agent skill works — use skill-evals.
 ---
 
@@ -30,6 +30,13 @@ Many fast unit · fewer integration · few end-to-end. Push each assertion to th
 - **Edge cases first.** empty · boundary (0/1/n, off-by-one) · null/absent · duplicate · overflow · concurrent · failure of each injected dependency. Lock these per §Architecture before coding.
 - **One reason to fail per test.** Name states the behavior. Arrange–Act–Assert; one logical assertion.
 - **Skip:** trivial getters · framework/library code · the language itself. Coverage is a floor signal, not a target — 100% of trivial ≠ tested.
+
+## Isolation (setup / teardown)
+- **Built in, every test.** Setup gives each test a fresh sandbox; teardown always runs — trap · finally · fixture, never trailing cleanup lines a failure skips.
+- **Redirect every state root, not one.** `HOME` alone leaks: `XDG_CONFIG_HOME`/`DATA`/`STATE`/`CACHE`/`RUNTIME_DIR`, `TMPDIR`, tool env (`GIT_CONFIG_GLOBAL`, …) still point at the real machine. Redirect or unset all.
+- **Prove the real environment untouched.** Fingerprint real config before the suite, compare after; any change fails the suite.
+- **No order dependence.** Each test passes alone and in any order; state shared between tests is a smell.
+- **Ad-hoc checks are tests.** A manual "throwaway env" verification follows the same rules.
 
 ## Input testing
 **Equivalence partitioning:** Divide inputs into classes where behavior is identical; one representative test per class.
