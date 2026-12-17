@@ -63,6 +63,24 @@ Rulebook for honest argument. Umbrella for the other three skills. Three parts: 
 - **Symmetry.** Would you accept this argument made against you?
 - **Calibration tracking.** Past confident claims — did they pan out at the stated rate?
 
+### Argument Record
+Format for any contested claim written down (docs, research, decisions):
+- **Claim** (bet-grade confidence)
+- **Reasoning**
+- **Strongest objection**, ITT form: conclusion · reasoning · values · what it thinks the claim misses
+- **Crux:** evidence that would flip it
+- **Status:** open · holds · holds with caveat · revised · dropped
+
+### Fidelity Check
+Run on every summary, extraction, or paraphrase, claim by claim against the source:
+- Hedges + confidence kept (perhaps, may, some, considerable)
+- Scope kept: one passage ≠ a tradition; one example ≠ a rule
+- Separate points not merged; no causal links added
+- Reasoning kept with its conclusion
+- Nothing added; own analysis marked as such
+
+Pass: the source's author endorses the extraction. Source is itself a summary → flag positions too thin for ITT; go to the fuller source.
+
 ### Steelman vs. ITT vs. Team of Rivals
 - **Steelman:** strongest version of an argument, within your own frame.
 - **ITT (Ideological Turing Test):** strongest version of a position-holder — inhabit their values and worldview. Pass condition: an actual adherent endorses your version.
