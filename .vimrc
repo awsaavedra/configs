@@ -54,3 +54,28 @@ set smartcase
 set wrap
 set textwidth=80
 set formatoptions=qrn1
+
+" system clipboard — Arch's vim has no +clipboard, so route "+ / "* through
+" wl-clipboard (clipboard providers, vim 9.2+); unnamedplus: y/p use it
+if !has('clipboard') && has('clipboard_provider')
+  function! s:WlAvailable() abort
+    return !empty($WAYLAND_DISPLAY) && executable('wl-copy') && executable('wl-paste')
+  endfunction
+  function! s:WlCopy(reg, type, lines) abort
+    let l:lines = a:type ==# 'V' ? a:lines + [''] : a:lines
+    silent call system('wl-copy' .. (a:reg ==# '*' ? ' --primary' : ''), join(l:lines, "\n"))
+  endfunction
+  function! s:WlPaste(reg) abort
+    silent let l:raw = system('wl-paste -n' .. (a:reg ==# '*' ? ' --primary' : '') .. ' 2>/dev/null')
+    if v:shell_error | return [] | endif
+    let l:linewise = l:raw =~# '\n$'
+    return [l:linewise ? 'V' : 'v', split(l:linewise ? l:raw[:-2] : l:raw, "\n", 1)]
+  endfunction
+  let v:clipproviders['wl'] = {
+        \ 'available': function('s:WlAvailable'),
+        \ 'copy': {'+': function('s:WlCopy'), '*': function('s:WlCopy')},
+        \ 'paste': {'+': function('s:WlPaste'), '*': function('s:WlPaste')},
+        \ }
+  set clipmethod^=wl
+  set clipboard=unnamedplus
+endif
