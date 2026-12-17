@@ -72,6 +72,7 @@ Open items for the next session:
 
 - 🔵 **Upgrade this repo to SHA-256, then push.** Every commit since the split is local only: the post-AI hashing pre-push hook refuses SHA-1 by design. Steps: `scripts/require-sha256-push.sh` prints them (new empty SHA-256 GitHub repo, `fast-export | fast-import`, push).
 - 🔵 **Review and commit `manifest/`** — your first system-state snapshot, written by `system-manifest`. Agents never commit it for you.
+- 🔵 **Port audit — `scripts/port-check.sh`, read-only.** Answers "has everything been ported on this machine?": for every file `setup.sh` installs (`.vimrc`, the `.bashrc` source line, `claude/` → `~/.claude/`, the `port-ai-skills` link, the `rules.md` import, the manifest link) report `ok` · `missing` · `drifted` (installed copy differs from the repo — `setup.sh` copies and never overwrites, so drift goes unnoticed) with the `diff` command to merge; plus what the configs need that the machine may lack (e.g. vim built without `+clipboard`, `wl-copy`/`wl-paste` on `PATH`). Never changes anything; exit codes for ok / gaps found. Found by: `.vimrc` was ported but had no clipboard config, and Arch's vim lacks `+clipboard` (fixed 2026-12-17 with a clipboard-provider block).
 - 🔵 Same SHA-256 upgrade for the other local repos; machine-specific follow-ups live in omarchy-assistant's gitignored `docs/local-roadmap.md`.
 
 ## Out of scope
