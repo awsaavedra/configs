@@ -32,12 +32,15 @@ Rulebook for honest argument. Umbrella for the other three skills. Three parts: 
 - **Person vs. idea.** "This argument has problems" ≠ "you have problems."
 - **Wrong vs. incomplete.** Different responses required.
 - **Preserve the disagreement.** When summarizing, capture why people disagreed — reasons survive when positions change.
+- **Fidelity under compression.** Summaries, extractions, paraphrases keep each argument's strongest form: conclusion · reasoning · values · hedges + confidence · scope + conditions · what it thinks the other side misses. Dropping any = strawman by attrition. Check claim by claim against the source; own analysis marked as such. Pass: the source's author endorses the compressed version.
+- **Refute the central point.** Engage the load-bearing claim in its strongest form (top of Graham's disagreement hierarchy). Peripheral errors, tone, or a weak version's flaws don't count as refutation.
 - **This isn't worth arguing.** If no decision turns on the outcome, hold the difference and move on.
 - **Conversation handoff.** When both sides restate with no new info: name resolved/open/what's needed; spiraling produces fatigue.
 
 ### Bad-Faith Moves
 - **Motte and bailey.** Strong claim → weak defensible retreat when challenged → re-advance. *Fix:* pin to one version.
 - **Strawman.** Attack weakened version. *Fix:* ITT.
+- **Drift (hedge stripping).** Usually unintentional; same effect as strawman. "perhaps X" → "X" · "some" → "most" · one passage → whole tradition · separate points merged into one causal claim · conclusion kept, reasoning dropped. *Fix:* diff against the source before use.
 - **Weakman.** Attack weakest adherent as takedown of the view. *Fix:* ITT requires the best defender.
 - **Sealioning.** Polite evidence demands that derail without the asker stating their own claim. *Fix:* require them to state what they believe.
 - **Tone policing.** Criticize delivery over substance. *Fix:* address substance separately.
