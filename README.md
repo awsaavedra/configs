@@ -45,7 +45,7 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 
 ## Rules
 
-- **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos until they're upgraded — friction on purpose.
+- **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos until they're upgraded — friction on purpose. Upgrading: the old remote repo is renamed `<repo>-sha1-archive` (never deleted) and a new empty repo takes the original name; steps printed by the hook.
 - **Minimal installs.** `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file — Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
 - **Atomic docs.** Update `README.md` / `.ai/README.md` in the same commit as the thing they describe (`.ai/skills/software-engineering/SKILL.md` Documentation rules).
 - **No volatile enumerations.** No counts or exhaustive lists of growing collections (e.g. the skill set) — they go stale silently.
@@ -70,10 +70,9 @@ Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / 
 
 Open items for the next session:
 
-- 🟡 **SHA-256 upgrade — local done, remote pending.** History converted (`fast-export | fast-import`, every commit/file/author/date/message verified identical). Next: GitHub can't convert a repo in place — rename `awsaavedra/configs` → `configs-sha1-archive`, create a new private empty `configs`, push. Until then don't push: the old remote is SHA-1. Other clones re-clone afterwards.
 - 🔵 **Review and commit `manifest/`** — your first system-state snapshot, written by `system-manifest`. Agents never commit it for you.
 - 🔵 **Port audit — `scripts/port-check.sh`, read-only.** Answers "has everything been ported on this machine?": for every file `setup.sh` installs (`.vimrc`, the `.bashrc` source line, `claude/` → `~/.claude/`, the `port-ai-skills` link, the `rules.md` import, the manifest link) report `ok` · `missing` · `drifted` (installed copy differs from the repo — `setup.sh` copies and never overwrites, so drift goes unnoticed) with the `diff` command to merge; plus what the configs need that the machine may lack (e.g. vim built without `+clipboard`, `wl-copy`/`wl-paste` on `PATH`). Never changes anything; exit codes for ok / gaps found. Found by: `.vimrc` was ported but had no clipboard config, and Arch's vim lacks `+clipboard` (fixed 2026-12-17 with a clipboard-provider block).
-- 🔵 Same SHA-256 upgrade for the other local repos; machine-specific follow-ups live in omarchy-assistant's gitignored `docs/local-roadmap.md`.
+- 🔵 Same SHA-256 upgrade for the other local repos (this repo: done 2026-12-17, old remote kept as `configs-sha1-archive`); machine-specific follow-ups live in omarchy-assistant's gitignored `docs/local-roadmap.md`.
 
 ## Out of scope
 
