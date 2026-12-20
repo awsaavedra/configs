@@ -1,0 +1,5 @@
+# Post-quantum key exchange only for GitHub (2026-12-20): ML-KEM-768 (FIPS 203)
+# hybrid with X25519; GitHub offers no ML-KEM-only method. No fallback to
+# sntrup761 or classical kex: the connection fails instead.
+Host github.com
+    KexAlgorithms mlkem768x25519-sha256

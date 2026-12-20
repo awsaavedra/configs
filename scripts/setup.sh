@@ -58,6 +58,11 @@ install_new() {
 install_new "$REPO_DIR/.vimrc" "$HOME/.vimrc"
 # Claude Code config (status line comes from omarchy-assistant).
 install_new "$REPO_DIR/claude/settings.json" "$HOME/.claude/settings.json"
+# SSH: post-quantum key exchange only for GitHub (README Rules). ssh refuses a
+# config others can write; 600 on whatever file is there.
+install_new "$REPO_DIR/ssh/config" "$HOME/.ssh/config"
+chmod 700 "$HOME/.ssh"
+chmod 600 "$HOME/.ssh/config"
 
 # port-ai-skills on PATH (Omarchy puts ~/.local/bin there); a symlink tracks edits.
 mkdir -p "$HOME/.local/bin"

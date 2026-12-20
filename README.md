@@ -39,6 +39,7 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 - `claude/` → Claude Code settings (dark theme, omarchy-assistant snapshot-guard hook) + status line `(git-branch) | model | ctx%` → `~/.claude/`
 - `.bashrc` → shell add-on sourced from Omarchy's `~/.bashrc`: vf, vr
 - `.vimrc` → vim config (vf/vr open files in vim)
+- `ssh/config` → `~/.ssh/config`: GitHub SSH uses post-quantum key exchange only (`mlkem768x25519-sha256`; no classical fallback)
 - `AGENTS.md` → session context for any AI agent (`CLAUDE.md` is a gitignored local pointer)
 
 The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into another project's `.ai/skills/` or `.claude/skills/`, or run `port-ai-skills` to copy the whole layer.
@@ -46,6 +47,7 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 ## Rules
 
 - **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos until they're upgraded — friction on purpose. Upgrading: the old remote repo is renamed `<repo>-sha1-archive` (never deleted) and a new empty repo takes the original name; steps printed by the hook.
+- **Post-quantum transport.** SSH to GitHub negotiates only `mlkem768x25519-sha256` (ML-KEM-768, FIPS 203, paired with X25519 — GitHub offers no ML-KEM-only method); a connection that can't fails instead of falling back. Check: `ssh -vT git@github.com 2>&1 | grep 'kex: algorithm'`. Login keys (ed25519) and signatures stay classical: GitHub and OpenSSH have no post-quantum option.
 - **Minimal installs.** `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file — Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
 - **Atomic docs.** Update `README.md` / `.ai/README.md` in the same commit as the thing they describe (`.ai/skills/software-engineering/SKILL.md` Documentation rules).
 - **No volatile enumerations.** No counts or exhaustive lists of growing collections (e.g. the skill set) — they go stale silently.
@@ -90,7 +92,7 @@ Open items for the next session:
 `setup.sh` (Omarchy only; idempotent — a second run changes nothing):
 
 1. `pacman -S --needed vim fzf ripgrep` — fzf and ripgrep ship with Omarchy, so usually only vim is new. No `-Syu` (run `omarchy-update` first if it fails).
-2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc` and the Claude Code config (`claude/` → `~/.claude/`) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
+2. Appends one line to Omarchy's `~/.bashrc` sourcing this repo's `.bashrc` (`vf`/`vr`/`vg`) — edits to the repo file apply in the next shell; a line sourcing another clone's `configs/.bashrc` is repointed, not duplicated. Installs `.vimrc`, the Claude Code config (`claude/` → `~/.claude/`) and `ssh/config` (→ `~/.ssh/config`, mode 600) **only where absent**; a differing existing file is kept and listed at the end with the `diff` command to merge by hand. Links `port-ai-skills` into `~/.local/bin`.
 3. Personal layer on omarchy-assistant: appends one `@<repo>/.ai/rules.md` import to `~/.claude/CLAUDE.md` (after omarchy-assistant's host-context import, so every Claude session gets these rules); links omarchy-assistant's manifest directory (`~/.local/state/omarchy-assistant/manifest`) to `manifest/` here so the machine's state is versioned privately.
 4. Sets `init.defaultObjectFormat=sha256` and the global config-based pre-push hook `hook.post-ai-hashing` (runs alongside each repo's own hooks); sets the global git `user.email` to the GitHub noreply address (the Omarchy installer otherwise writes whatever address was typed at install); generates the local `CLAUDE.md` adapter.
 
