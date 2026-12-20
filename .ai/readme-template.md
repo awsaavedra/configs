@@ -5,7 +5,7 @@ Skeleton for a project README — fill the bracketed placeholders, drop sections
 **Convention:** the README is a thin index — one scannable line per topic. Long-form documentation (design rationale, roadmap detail, support matrix, ADRs, ops runbooks) lives under `docs/` and is *linked* from here, never inlined. This keeps the README skimmable and lets each doc evolve on its own cadence. A section that grows past a few lines is a signal to move its body into `docs/<topic>.md` and leave a one-line pointer. These layout conventions are audited by [`skills/docs-review`](skills/docs-review/SKILL.md).
 
 ## Project
-[One line: what this does, who uses it]
+[One complete sentence stating the project's purpose: what it is, what it does, for whom. No em dashes, no fragments; a nickname, if any, belongs inside that sentence]
 
 ## Design Principles
 [Key constraints and tradeoffs this project optimizes for, e.g. composable; non-destructive; local-first]
