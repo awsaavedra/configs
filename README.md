@@ -33,7 +33,7 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 - `.ai/roadmap.md` → open gaps in the skill suite
 - `.ai/skills/` → reusable SKILL.md clusters (losslessly compressed)
 - `scripts/setup.sh` → personal add-on bootstrap (idempotent)
-- `scripts/require-sha256-push.sh` → global pre-push hook: SHA-1 repos can't push (post-AI hashing policy)
+- `scripts/require-sha256-push.sh` → global pre-push hook: SHA-1 repos push only to private destinations (post-AI hashing policy)
 - `scripts/port-ai-skills.sh` → `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
 - `manifest/` → this machine's system state (omarchy-assistant `system-manifest` output) — private
 - `claude/` → Claude Code settings (dark theme, omarchy-assistant snapshot-guard hook) + status line `(git-branch) | model | ctx%` → `~/.claude/`
@@ -46,7 +46,7 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 
 ## Rules
 
-- **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos until they're upgraded — friction on purpose. Upgrading: the old remote repo is renamed `<repo>-sha1-archive` (never deleted) and a new empty repo takes the original name; steps printed by the hook.
+- **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos to anything not known to be private — friction on purpose. Exempt: GitHub repos `gh` reports as PRIVATE (e.g. `<repo>-sha1-archive`) and local-filesystem remotes; if the visibility can't be checked (offline, gh not signed in) the push is refused. Upgrading: the old remote repo is renamed `<repo>-sha1-archive` (never deleted) and a new empty repo takes the original name; steps printed by the hook.
 - **Post-quantum transport.** SSH to GitHub negotiates only `mlkem768x25519-sha256` (ML-KEM-768, FIPS 203, paired with X25519 — GitHub offers no ML-KEM-only method); a connection that can't fails instead of falling back. Check: `ssh -vT git@github.com 2>&1 | grep 'kex: algorithm'`. Login keys (ed25519) and signatures stay classical: GitHub and OpenSSH have no post-quantum option.
 - **Minimal installs.** `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file — Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
 - **Atomic docs.** Update `README.md` / `.ai/README.md` in the same commit as the thing they describe (`.ai/skills/software-engineering/SKILL.md` Documentation rules).
