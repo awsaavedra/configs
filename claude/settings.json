@@ -3,7 +3,7 @@
   "model": "opus",
   "statusLine": {
     "type": "command",
-    "command": "bash $HOME/.local/share/omarchy-assistant/hooks/statusline.sh"
+    "command": "bash $HOME/.local/share/omarchy-assistant/adapters/claude/statusline.sh"
   },
   "hooks": {
     "PreToolUse": [
@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash $HOME/.local/share/omarchy-assistant/hooks/snapshot-guard.sh"
+            "command": "bash $HOME/.local/share/omarchy-assistant/adapters/claude/snapshot-guard.sh"
           }
         ]
       }
