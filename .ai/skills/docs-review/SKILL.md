@@ -19,7 +19,7 @@ Evaluative, corpus-level, read-only by default. Audits the documentation surface
 1. **Currency** — docs match committed implementation → `software-engineering` §Documentation. Stale content blocks later passes: don't tighten wrong text.
 2. **Coverage** — every public surface *the project actually has* documented: commands · flags · env vars · config · endpoints · setup prerequisites. Quickstart works from a clean clone. An existing surface without docs is a finding; a surface the project lacks is `N/A` (§Scope short-circuit), not a gap.
 3. **One authoritative home** — each fact lives in exactly one doc; every other mention is a link. Duplicated prose drifts independently and one copy goes stale silently (DRY for docs).
-4. **Terseness** — losslessly compress: cut throat-clearing, marketing filler, restated context. README stays a thin index — one scannable line per topic; a section past a few lines moves to `docs/<topic>.md` behind a one-line pointer.
+4. **Terseness** — losslessly compress: cut throat-clearing, marketing filler, restated context. Cut words, never grammar: telegraphic shorthand (em-dash chains, arrows, `·` lists, fragments) is a finding, not a fix; every line stays a complete sentence (`readme-template.md` **Writing**). README stays a thin index — one scannable line per topic; a section past a few lines moves to `docs/<topic>.md` behind a one-line pointer.
 5. **Navigability** — ≤2 hops from README to any fact · no dead links · no orphan docs (unreachable from the README) · doc types don't mix (tutorial / how-to / reference / explanation serve different readers — a reference interrupted by a tutorial fails both) · flat lists over ASCII trees.
 
 ## Output Format
