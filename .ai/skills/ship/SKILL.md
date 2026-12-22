@@ -1,7 +1,7 @@
 ---
 name: ship
 description: Release-readiness gate — the ordered, delegating filter that decides whether a whole project is ready to go public (open-source / first release). Meta-skill: runs other skills as stages and emits GO | NO-GO. Triggers: /ship · "ready for prime time" · "is this ready to open-source" · "ship-to-public check" · "run the release-readiness gate".
-when_to_use: Taking a whole project public or cutting a first release — not a single-diff review (that's `code-review`). Deterministic entry point: type `/ship`. Delegates to the skills it names per stage (`testing`, `debug`, `code-review`, `security`, `docs-review`, `governance`, `legal`, `privacy`, `release-engineering`); port those alongside it.
+when_to_use: Taking a whole project public or cutting a first release — not a single-diff review (that's `code-review`). Deterministic entry point: type `/ship`. A v1-or-later step: do not run it during v0 or v0.x unless the user asks. Delegates to the skills it names per stage (`testing`, `debug`, `code-review`, `security`, `docs-review`, `governance`, `legal`, `privacy`, `release-engineering`); port those alongside it.
 ---
 
 # Ship
