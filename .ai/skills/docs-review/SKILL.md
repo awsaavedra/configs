@@ -19,7 +19,7 @@ Evaluative, corpus-level, read-only by default. Audits the documentation surface
 1. **Currency** — docs match committed implementation → `software-engineering` §Documentation. Stale content blocks later passes: don't tighten wrong text.
 2. **Coverage** — every public surface *the project actually has* documented: commands · flags · env vars · config · endpoints · setup prerequisites. Quickstart works from a clean clone. An existing surface without docs is a finding; a surface the project lacks is `N/A` (§Scope short-circuit), not a gap.
 3. **One authoritative home** — each fact lives in exactly one doc; every other mention is a link. Duplicated prose drifts independently and one copy goes stale silently (DRY for docs).
-4. **Terseness** — losslessly compress: cut throat-clearing, marketing filler, restated context. Cut words, never grammar: telegraphic shorthand (em-dash chains, arrows, `·` lists, fragments) is a finding, not a fix; every line stays a complete sentence (`readme-template.md` **Writing**). README stays a thin index — one scannable line per topic; a section past a few lines moves to `docs/<topic>.md` behind a one-line pointer.
+4. **Terseness** — losslessly compress: cut throat-clearing, marketing filler, restated context. Cut words, never grammar: telegraphic shorthand (em-dash chains, arrows, `·` lists, fragments) is a finding, not a fix; every line stays a complete sentence (`readme-template.md` **Writing**). README stays a thin index — one scannable line per topic; a section past a few lines moves to `docs/<topic>.md` behind a one-line pointer. A cut is lossless only if every source fact still has a home: kept · moved behind a pointer · named as retired (stale). Inventory facts before the rewrite; reconcile after. A fact that lived only in working memory is the one that disappears.
 5. **Navigability** — ≤2 hops from README to any fact · no dead links · no orphan docs (unreachable from the README) · doc types don't mix (tutorial / how-to / reference / explanation serve different readers — a reference interrupted by a tutorial fails both) · flat lists over ASCII trees.
 
 ## Output Format
@@ -36,7 +36,7 @@ N/A: <surface> — <why it doesn't apply>
 
 ```
 critical   wrong / stale content (currency)
-high       missing coverage · broken quickstart
+high       missing coverage · dropped source facts · broken quickstart
 medium     duplication · dead links · orphan docs
 low        terseness · mixed doc types · style
 ```
@@ -53,5 +53,6 @@ low        terseness · mixed doc types · style
 [ ] quickstart verified from a clean clone
 [ ] every doc reachable from the README (no orphans)
 [ ] no fact with two homes
+[ ] every source fact still present, linked from its former home, or named as retired
 [ ] README is an index — no long-form body inline
 ```
