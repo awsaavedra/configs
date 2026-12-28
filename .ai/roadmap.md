@@ -31,6 +31,7 @@ From the 2026-07-19 audit after adding §TDD and §Input testing to the `testing
 
 - **Task-state home** — `planning` produces breakdowns, `estimation` sizes them, `diagnostic` §Decision-Journal logs predictions, but nothing owns in-flight, cross-session task state (started / blocked / abandoned) for arbitrary projects; this roadmap is that artifact for the suite only. Candidate: a task-ledger convention or skill.
 - **LLM-as-judge / rubric design** (2026-08-17) — `skill-evals` reaches for an LLM judge (§Harness) but doesn't own building one: rubric design, calibration against human labels, judge bias (position / verbosity / self-preference), and judge-the-judge agreement checks. A distinct discipline serving `skill-evals`, `data-analysis`, and `writing-ship` — hence Both; promote to a standalone skill once it grows its own trigger vocabulary (`skill-authoring` §Kinds).
+- **Gap checks as pre-ship decision criteria** (2026-12-28) — `product-gap` and `writing-gap` are decision criteria that must be settled before `/ship` and `/writing-ship`. Neither gate runs them today. `product-gap` is routed from `planning` and `estimation`. `writing-gap` is routed from `writing` §Thesis and `writing-draft` §Outline, and `writing-ship` currently calls it too late at publish. The process slot is still open. Working guess: ideation and generation, before either gate. Leaving both off the gate stage lists is accepted for now. When the slot is chosen, wire the owning gate and the gap skill in the same change (`skill-authoring` §Gate integration).
 
 ## Suite (meta)
 
