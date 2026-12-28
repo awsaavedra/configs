@@ -1,7 +1,7 @@
 ---
 name: writing-draft
 description: Author-first draft development loop — the human takes the first crack at outline and draft; the skill takes the second. Angle generation on the outline (writing §Thesis at its cheapest kill point, strongest objection, orderings, venue named), then expansion and trim rounds on a finished draft — expansions proposed as angles the author writes, trims applied directly citing the rule each enforces — converging when neither moves. Every skill stage opt-in: the author enters wherever the piece is. Never writes the first version of anything. Triggers: /writing-draft · "here's my outline" · "what angles am I missing" · "what would you add or cut" · "expand this draft" · "trim this draft" · "draft a post" · "help me write".
-when_to_use: Developing a piece from the author's outline through drafts — outline angles, then expansion / trim rounds — until it's ready for editing passes. The author writes first at every stage; this skill responds. Not editing a settled draft (writing §Revision-Protocol), not publish-readiness (writing-ship), not sourcing (research), not short-form decision-seeking (communication).
+when_to_use: Developing a piece from the author's outline through drafts — outline angles, then expansion / trim rounds — until it's ready for editing passes. The author writes first at every stage; this skill responds. Not whether the piece adds to what's published (writing-gap), not editing a settled draft (writing §Revision-Protocol), not publish-readiness (writing-ship), not sourcing (research), not short-form decision-seeking (communication).
 ---
 
 # Writing-Draft
@@ -13,7 +13,7 @@ Outline (author) → angles (skill) → draft (author) → expansion / trim roun
 
 ## Outline — the author's first crack
 Respond to the outline; don't replace it.
-- **Run `writing` §Thesis here** — the outline is the cheapest place a thesis can fail the worth-writing test; killing it costs a page, not a week.
+- **Run `writing` §Thesis here** — the outline is the cheapest place a thesis can fail the worth-writing test; killing it costs a page, not a week. Whether it has already been said is `writing-gap` — opt-in, and cheapest here.
 - **Angles, not edits:** the missing argument · the strongest objection unplanned-for · the ordering the outline didn't consider · the assumption it builds on but never states. Name each and where it would go; the author reorders.
 - **Venue named now** — venue decides register, length ceiling, and what the reader already knows (`writing` §Audience walks the rest).
 

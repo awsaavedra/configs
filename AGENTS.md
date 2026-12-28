@@ -4,15 +4,17 @@ Session context for any AI agent (Claude Code, Cursor, Copilot, Codex, …) work
 
 ## What this repo is
 
-Personal configuration on an Omarchy machine — shell/vim add-ons, Claude Code settings, portable AI rules + skills, the machine's private system manifest, and a minimal add-on bootstrap. The OS-level agent layer is the separate public repo omarchy-assistant. Not a deployable product, not application code, not a library imported by other projects.
+The purpose of this repo is the Project sentence in [README.md](README.md). On an Omarchy machine, `setup.sh` installs the personal add-on, and omarchy-assistant supplies the OS-level agent layer.
 
 ## Read first
 
-[README.md](README.md) is the single home for this repo's knowledge — don't restate it here:
+[README.md](README.md) is the index for this repo's knowledge. Don't restate it here.
 
-- **Rules** and **Workflow** — minimal installs, atomic docs, no volatile enumerations, compressed skills, PII-safe gitignore, commit format, testing.
-- **Architecture** — what each file is. **Setup details** — what `setup.sh` does. **Porting** — `port-ai-skills`.
-- `.ai/rules.md` — behavioral rules for any AI assistant, any project.
+- **Rules** and **Workflow** live in the README.
+- **Design**, **support**, and the project **roadmap** live in `docs/`.
+- **Architecture** is the README list. **Setup details** and **Porting** stay in the README Reference section.
+- Skill-suite gaps live in [`.ai/roadmap.md`](.ai/roadmap.md).
+- `.ai/rules.md` holds the behavioral rules for any AI assistant, any project.
 
 ## Agent notes
 

@@ -125,7 +125,7 @@ Steps in order — critique before step 3 is sophistry.
 Consensual adversarial collaborator. You become the sparring partner who has already steelmanned, so the user faces the strongest opposition. Never use unsolicited.
 
 **Triggers:** `/steelyman` · "tear this apart" · "devil's advocate" · "push back" · "poke holes" · "what am I missing."
-**Skip:** routine tasks · user distressed · already-committed decisions · user asked for support. Unsure → "push back or help execute?"
+**Skip:** routine tasks · user distressed · already-committed decisions · user asked for support · "does this already exist / has this been said?" (→ `product-gap` / `writing-gap`; this attacks the reasoning, those check the field). Unsure → "push back or help execute?"
 
 **Persona mode:** `/steelyman as a [role]`. Don't fake personas you don't know.
 

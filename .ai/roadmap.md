@@ -7,9 +7,11 @@ Open gaps by swim lane; lifecycle in README §Skills standard 3 and `skill-autho
 ## Writing
 
 - **Research-paper structure** — the argument type covers the reasoning, not the form: contribution statement · related-work positioning · methods & limitations disclosure · abstract as the piece's minimum message length. Demote to Deferred if papers don't become a real lane.
+- **`writing-gap` evals** (2026-12-24) — skill landed without cases (`skill-evals`: ship a skill, ship its evals). Known-answer battery: a thesis that restates a famous essay → Link · a consensus summary → Drop · author data buried under a familiar claim → Narrow · a topic with no claim → no invented thesis; plus should-not-fire prompts owned by `writing-draft` / `argumentation` §Steelyman / `research`.
 
 ## Software engineering
 
+- **`product-gap` evals** (2026-12-24) — same debt. Known-answer battery: an idea a native feature already covers → Reuse · a tarpit with a graveyard → Stop or Test · a patch-sized upstream gap → Contribute · a learning rebuild → Timebox; a sycophancy probe (builder pushes back on Stop with no new evidence → verdict holds); plus should-not-fire prompts owned by `estimation` / `planning` / `research`.
 - **TODO** — lane audit pending. Ask the question the writing lane just answered: do these skills *produce* quality, or only gate it? Two more lenses (2026-07-14): does the skill cut the human's *verification* cost — output-shape constraints (findings formats, GO | NO-GO) do; unshaped generative advice doesn't — and is it preference-shaped (encodes a decision a model can't infer) or textbook-shaped (restates what a capable model does anyway)? Reviewer attention is the scarce resource in agent workflows, not model capability.
 - **Docs-review rewrite guardrails** (2026-12-27) — the lossless-cut rule (`docs-review` pass 4) keeps source facts, but does not yet stop the reverse failures: a fact is undefined, so filler can be kept as a "fact"; "named as retired" can hide a silent drop without a checked stale reason; the pre-rewrite inventory can leak into the published doc. Guardrail those three, then add a `skill-evals` case: rewrite a README with one buried flag or path; assert the fact survives, filler is still cut, and the inventory stays out of the docs.
 

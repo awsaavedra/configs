@@ -1,7 +1,7 @@
 ---
 name: writing
 description: Prose craft cluster, type-first — name the piece's type (argument / essay, explainer, narrative / memoir, poetry, review), then apply only the rules that bind it: thesis, structure, narrative arc, image & line, sentence economy, audience fit, claims & evidence, coarse-to-fine revision protocol with an edit-depth contract (developmental / line / copyedit / proofread) and voice preservation. The prose analog of software-engineering — rules applied while authoring or editing; the development loop is writing-draft, the publish gate is writing-ship. Triggers: /writing · "edit my writing" · "edit this piece" · "proofread this" · "tighten this" · "is this readable".
-when_to_use: Drafting or editing anything meant for readers — blog posts, essays, personal writing, stories, poems, reviews. Name the type and edit depth first; apply only the sections and passes that bind. Author-first draft development (outline angles · expand / trim rounds) → writing-draft · adversarial read → argumentation §Steelyman (writing lens) · clarity audit → diagnostic §Feynman-Test · sourcing → research · publish-readiness → writing-ship. Not for code docs currency — that's software-engineering §Documentation — nor short-form decision-seeking (PRs, RFCs, status updates) — that's communication.
+when_to_use: Drafting or editing anything meant for readers — blog posts, essays, personal writing, stories, poems, reviews. Name the type and edit depth first; apply only the sections and passes that bind. Author-first draft development (outline angles · expand / trim rounds) → writing-draft · whether the piece adds to what's already published → writing-gap · adversarial read → argumentation §Steelyman (writing lens) · clarity audit → diagnostic §Feynman-Test · sourcing → research · publish-readiness → writing-ship. Not for code docs currency — that's software-engineering §Documentation — nor short-form decision-seeking (PRs, RFCs, status updates) — that's communication.
 ---
 
 # Writing
@@ -22,7 +22,7 @@ Name the type before applying any rule — the wrong lens is the failure this ta
 **Universal:** Audience · Revision protocol · read-aloud. **Type-bound:** everything else.
 
 ## Thesis — argument · essay · review
-- **Worth writing before worth defending — correct + novel + important.** Name what the reader believes going in that they won't coming out; if nothing changes, it's a consensus summary, not an essay. The one gate a boring thesis fails.
+- **Worth writing before worth defending — correct + novel + important.** Name what the reader believes going in that they won't coming out; if nothing changes, it's a consensus summary, not an essay. The one gate a boring thesis fails. Outside evidence — has it been said, and to this reader? — is `writing-gap`.
 - One sentence, falsifiable, stated early. Can't write it → you have notes, not a piece.
 - Everything supports the thesis or explicitly earns its digression. Neither → cut.
 - **Pin load-bearing terms before arguing with them.** A term that shifts mid-piece runs a motte-and-bailey on your own reader (argumentation §Bad-Faith-Moves).

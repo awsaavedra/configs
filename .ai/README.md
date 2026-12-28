@@ -60,6 +60,7 @@ Where a tool lacks native support, keep the file in `.ai/` anyway — documents 
 
 - [`software-engineering`](skills/software-engineering/SKILL.md) — Coding principles auto-engaged whenever code is written: `/design` (clean code) · `/architecture` (seams) · `/cli-devex` (CLI contracts) · `/documentation` (docs–code sync).
 - [`api-design`](skills/api-design/SKILL.md) — Designs a public contract — surface, ergonomics, error semantics, compatibility — before it ships; `/api-design` when shaping exports, endpoints, or config keys.
+- [`product-gap`](skills/product-gap/SKILL.md) — Tests a product, open-source contribution, or side project against the best existing substitute and answers novel / rare / valuable / durable per payoff; `/product-gap` before the next weekend goes in.
 - [`testing`](skills/testing/SKILL.md) — Test design, not just running: pyramid, what-to-test, doubles at seams, property-based, characterization; `/testing` when deciding what and how to test.
 - [`debug`](skills/debug/SKILL.md) — Phased root-cause investigation (reproduce → hypothesize → eliminate → fix → verify); `/debug` before proposing any fix for a bug, failure, or regression.
 - [`performance`](skills/performance/SKILL.md) — Proactive budgets, measure-first profiling, benchmark hygiene; `/performance` for optimization work — regressions are `debug`'s lane.
@@ -73,6 +74,7 @@ Where a tool lacks native support, keep the file in `.ai/` anyway — documents 
 ### Writing
 
 - [`writing`](skills/writing/SKILL.md) — Type-first prose craft: name the piece's type, apply only the rules that bind it, edit at the contracted depth, preserve the author's voice; `/writing` on anything meant for readers.
+- [`writing-gap`](skills/writing-gap/SKILL.md) — Tests an idea, outline, or draft against the closest published treatment and names what a link can't deliver; `/writing-gap` before drafting.
 - [`writing-draft`](skills/writing-draft/SKILL.md) — Author-first development loop — the author drafts, the skill answers with angles, expansions, and trims until neither moves; `/writing-draft` from outline to settled draft.
 - [`communication`](skills/communication/SKILL.md) — Short-form decision-seeking writing (PR descriptions, RFCs, status updates, asks): BLUF, one message one ask; `/communication`.
 - [`writing-ship`](skills/writing-ship/SKILL.md) — Blocking type-aware publish gate running this lane's skills (plus `research` / `argumentation` / `diagnostic` / `legal` / `privacy`) as ordered stages, emitting GO | NO-GO; `/writing-ship`.

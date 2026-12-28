@@ -2,28 +2,42 @@
 
 ## Project
 
-Personal configuration on top of [Omarchy](https://omarchy.org/) and omarchy-assistant (the separate public OS-level agent layer: host context, snapshot guard, system manifest — installed separately). This repo holds what is personal: shell/vim add-ons, Claude Code settings, the portable AI-instruction layer (rules + skills) to port into projects, and this machine's private system manifest. Omarchy owns the desktop and shell defaults; this repo adds the minimum on top.
+configs holds personal Linux and UNIX configuration, including shell and vim add-ons, Claude Code settings, a private system manifest, and AI rules and skills that port into other repositories.
+
+## Design Principles
+
+- Pluck as needed. A machine takes the files it needs.
+- Tool-agnostic. The AI layer maps onto Claude Code, Cursor, Codex, and Copilot.
+- Idempotent. `setup.sh` and `port-ai-skills` can run again.
+- Local-first and non-destructive. The scripts write only where they are told, and they never overwrite an existing file.
+- Read-only for outsiders. Other people may read this repository.
+
+The long form is in [`docs/design.md`](docs/design.md).
 
 ## Quickstart
 
 ```bash
 bash ~/omarchy-assistant/install.sh                   # first: the OS-level agent layer (separate public repo)
 git clone <this-repo> ~/workspace/configs && cd ~/workspace/configs
-bash scripts/setup.sh                          # personal add-on: vf/vr, personal rules, private manifest (idempotent)
+bash scripts/setup.sh                          # Omarchy add-on: vf/vr, personal rules, private manifest (idempotent)
 cd /path/to/project && port-ai-skills           # optional: port AI skills + rules into the current repo (asks: writing, coding, or both?)
 port-ai-skills --skills debug,security /path/to/project   # …or pick only what you need
 ```
 
 ## Stack
 
-Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependencies — these are config files applied in place.
+Bash and Markdown. The configs target Linux and UNIX. The bootstrap script on this machine targets Omarchy on Arch. There is no runtime, build graph, or dependency set, because these are config files applied in place.
+
+## Supported
+
+Linux and UNIX. The Omarchy bootstrap and the other host limits are in [`docs/support.md`](docs/support.md).
 
 ## Commands
 
-- Bootstrap: `bash scripts/setup.sh` — see [Setup details](#setup-details).
-- Port into a project: `port-ai-skills [--lane writing|coding|both] [--skills V] [--tool claude|ai|cursor] [--dry-run] [-q] [TARGET_DIR]` — see [Porting](#porting-port-ai-skills).
-- System manifest (omarchy-assistant's `system-manifest`, auto-run after `omarchy update`): writes into `manifest/` here via the symlink setup.sh creates — review `git diff manifest/` and commit by hand.
-- Build / Test / Lint / Type-check: none — config repo. Validation is reading the file; lint non-trivial bash with `shellcheck`.
+- Bootstrap on Omarchy: `bash scripts/setup.sh`. See [Setup details](#setup-details).
+- Port into a project: `port-ai-skills [--lane writing|coding|both] [--skills V] [--tool claude|ai|cursor] [--dry-run] [-q] [TARGET_DIR]`. See [Porting](#porting-port-ai-skills).
+- System manifest (omarchy-assistant's `system-manifest`, auto-run after `omarchy update`): writes into `manifest/` here via the symlink setup.sh creates. Review `git diff manifest/` and commit by hand.
+- Build, test, lint, and type-check: none, because this is a config repo. Validation is reading the file. Lint non-trivial bash with `shellcheck`.
 
 ## Architecture
 
@@ -32,6 +46,7 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 - `.ai/readme-template.md` → README skeleton for new projects
 - `.ai/roadmap.md` → open gaps in the skill suite
 - `.ai/skills/` → reusable SKILL.md clusters (losslessly compressed)
+- `docs/` → [design](docs/design.md), [support](docs/support.md), and [roadmap](docs/roadmap.md)
 - `scripts/setup.sh` → personal add-on bootstrap (idempotent)
 - `scripts/require-sha256-push.sh` → global pre-push hook: SHA-1 repos push only to private destinations (post-AI hashing policy)
 - `scripts/port-ai-skills.sh` → `port-ai-skills`: port skills + rules into another project (selective; auto-detects AI tool)
@@ -42,13 +57,13 @@ Bash · Markdown. Target: Omarchy (Arch). No runtime, build graph, or dependenci
 - `ssh/config` → `~/.ssh/config`: GitHub SSH uses post-quantum key exchange only (`mlkem768x25519-sha256`; no classical fallback)
 - `AGENTS.md` → session context for any AI agent (`CLAUDE.md` is a gitignored local pointer)
 
-The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into another project's `.ai/skills/` or `.claude/skills/`, or run `port-ai-skills` to copy the whole layer.
+The `skills/` subdirectory is the portable unit. Pluck a `SKILL.md` into another project's `.ai/skills/` or `.claude/skills/`, or run `port-ai-skills` to copy the whole layer.
 
 ## Rules
 
 - **Post-AI hashing only\*.** Every repo on this machine uses SHA-256 git history: new repos default to it, and a global pre-push hook (`scripts/require-sha256-push.sh`) refuses pushes from pre-AI hashing (SHA-1) repos to anything not known to be private — friction on purpose. Exempt: GitHub repos `gh` reports as PRIVATE (e.g. `<repo>-sha1-archive`) and local-filesystem remotes; if the visibility can't be checked (offline, gh not signed in) the push is refused. Upgrading: the old remote repo is renamed `<repo>-sha1-archive` (never deleted) and a new empty repo takes the original name; steps printed by the hook.
 - **Post-quantum transport.** SSH to GitHub negotiates only `mlkem768x25519-sha256` (ML-KEM-768, FIPS 203, paired with X25519 — GitHub offers no ML-KEM-only method); a connection that can't fails instead of falling back. Check: `ssh -vT git@github.com 2>&1 | grep 'kex: algorithm'`. Login keys (ed25519) and signatures stay classical: GitHub and OpenSSH have no post-quantum option.
-- **Minimal installs.** `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file — Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
+- **Minimal installs.** On Omarchy, `setup.sh` installs only what this repo's own configs need (vim, fzf, ripgrep) and never overwrites an existing file, because Omarchy owns the rest. No language toolchains or per-project tooling; each project brings its own.
 - **Atomic docs.** Update `README.md` / `.ai/README.md` in the same commit as the thing they describe (`.ai/skills/software-engineering/SKILL.md` Documentation rules).
 - **No volatile enumerations.** No counts or exhaustive lists of growing collections (e.g. the skill set) — they go stale silently.
 - **Compressed skills.** `SKILL.md` files use separator-style inline lists, no prose padding; match the existing style.
@@ -64,23 +79,15 @@ The `skills/` subdirectory is the portable unit — pluck a `SKILL.md` into anot
 - **Commits.** `#type, what; what; what` — type ∈ `add`/`fix`/`doc`/`refactor`/`stabilize`/`edit`, clauses semicolon-separated. No Co-Authored-By trailer.
 - **Testing.** Reason about shell/vim/markdown correctness by reading; functionally test scripts (e.g. `port-ai-skills.sh`) against throwaway temp dirs.
 
-## Design Principles
-
-Pluck-as-needed · tool-agnostic (the AI layer maps onto Claude Code / Cursor / Codex / Copilot) · idempotent (`setup.sh` and `port-ai-skills` re-run safely) · local-first and non-destructive (writes only where told; never overwrites existing files; self-port guards prevent surprises) · read-only reference for the outside world.
-
 ## Roadmap
 
-Open items for the next session:
-
-- 🔵 **Review and commit `manifest/`** — your first system-state snapshot, written by `system-manifest`. Agents never commit it for you.
-- 🔵 **Port audit — `scripts/port-check.sh`, read-only.** Answers "has everything been ported on this machine?": for every file `setup.sh` installs (`.vimrc`, the `.bashrc` source line, `claude/` → `~/.claude/`, the `port-ai-skills` link, the `rules.md` import, the manifest link) report `ok` · `missing` · `drifted` (installed copy differs from the repo — `setup.sh` copies and never overwrites, so drift goes unnoticed) with the `diff` command to merge; plus what the configs need that the machine may lack (e.g. vim built without `+clipboard`, `wl-copy`/`wl-paste` on `PATH`). Never changes anything; exit codes for ok / gaps found. Found by: `.vimrc` was ported but had no clipboard config, and Arch's vim lacks `+clipboard` (fixed 2026-12-17 with a clipboard-provider block).
-- 🔵 Same SHA-256 upgrade for the other local repos (this repo: done 2026-12-17, old remote kept as `configs-sha1-archive`); machine-specific follow-ups live in omarchy-assistant's gitignored `docs/local-roadmap.md`.
+This repository has no version tags. Open work is in [`docs/roadmap.md`](docs/roadmap.md). Skill-suite gaps are in [`.ai/roadmap.md`](.ai/roadmap.md).
 
 ## Out of scope
 
 - Not a deployable product, library, or application code.
 - Secrets and session data (see Rules).
-- Desktop, terminal, and editor theming — Omarchy owns those (`omarchy` skill).
+- Desktop, terminal, and editor theming on Omarchy. Omarchy owns those, and the `omarchy` skill covers them.
 - `.bashrc` / `.vimrc` are small personal add-ons — fork and adjust.
 
 ---

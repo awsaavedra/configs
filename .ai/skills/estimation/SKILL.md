@@ -1,7 +1,7 @@
 ---
 name: estimation
 description: Time / cost / effort estimation heuristics — name what's actually being asked (estimate ≠ target ≠ commitment), reference class forecasting (outside view first), planning-fallacy and anchoring guards, ranges with bet-grade confidence over point estimates, sum distributions not midpoints, close the loop via decision-journal. Triggers: /estimate · "how long will this take" · "estimate this" · "what's the effort" · "can we hit <date>".
-when_to_use: Sizing work before committing to it — after `planning` produces the tasks, before dates are promised. Every estimate is a prediction: log it via `diagnostic` §Decision-Journal and grade it at check-in; calibration feeds the next estimate. Not for decomposing the goal (planning), tracking the prediction afterwards (decision-journal), or analyzing observed data (data-analysis).
+when_to_use: Sizing work before committing to it — after `planning` produces the tasks, before dates are promised. Every estimate is a prediction: log it via `diagnostic` §Decision-Journal and grade it at check-in; calibration feeds the next estimate. Not for deciding whether the work is worth doing (product-gap), decomposing the goal (planning), tracking the prediction afterwards (decision-journal), or analyzing observed data (data-analysis).
 ---
 
 # Estimation
@@ -10,7 +10,7 @@ An estimate is a probability distribution, not a number. This skill sizes the ta
 
 ## Ask what's being asked
 - **Estimate ≠ target ≠ commitment.** Estimate: what you believe. Target: what someone wants. Commitment: what you promise. Answering a target question with an estimate — or converting an estimate into a commitment without a decision — is the root estimation failure. Name which one is wanted before producing any number.
-- **Wrong-question detection** — "how long for X?" often hides "is X worth doing?" · "what fits by <date>?" · "can I hold someone to this?". Answer the real question; scope-to-date inverts the problem honestly (fix the date, float the scope).
+- **Wrong-question detection** — "how long for X?" often hides "is X worth doing?" (→ `product-gap`) · "what fits by <date>?" · "can I hold someone to this?". Answer the real question; scope-to-date inverts the problem honestly (fix the date, float the scope).
 
 ## Outside view first
 - **Reference class forecasting** — before reasoning about the task's internals, find what comparable work *actually took*: git history, past projects, team baselines. The outside view prices in the unknown-unknowns the inside view can't enumerate.

@@ -1,7 +1,7 @@
 ---
 name: planning
 description: Turn an ambiguous goal into a structured plan — definition-of-done, hierarchical breakdown (outcome → milestones → tasks), dependency mapping, riskiest-assumption-first sequencing, prioritization (MoSCoW, RICE / ICE, opportunity cost, NOT-doing list). Triggers: /planning · "break this down" · "plan this" · "scope this" · "where do we start" · "what should we do first".
-when_to_use: A goal too big or vague to start — before work is routed or estimated. Produces the breakdown that `delegation-ladder` routes; pairs with `diagnostic` §Pre-Mortem (stress-test the plan) and §Decision-Journal (log its predictions). Not for routing existing tasks (delegation-ladder) or chasing a failure (debug).
+when_to_use: A goal too big or vague to start — before work is routed or estimated. Produces the breakdown that `delegation-ladder` routes; pairs with `diagnostic` §Pre-Mortem (stress-test the plan) and §Decision-Journal (log its predictions). Not for deciding whether the goal is worth pursuing at all (product-gap), routing existing tasks (delegation-ladder) or chasing a failure (debug).
 ---
 
 # Planning
